@@ -46,3 +46,17 @@ FROM Inventory i JOIN Users u ON u.id=i.seller_id
 WHERE i.product_id=:product_id
 ORDER BY i.quantity DESC, i.seller_id
 ''', product_id=product_id)
+
+    @staticmethod
+    def offer_options(buyer_id):
+        # The seller fields are only used for products with exactly one eligible seller.
+        rows = app.db.execute('''
+SELECT i.product_id, COUNT(*) AS seller_count, MIN(i.seller_id) AS seller_id,
+       MIN(u.firstname || ' ' || u.lastname) AS seller_name
+FROM Inventory i JOIN Users u ON u.id = i.seller_id
+JOIN Products p ON p.id = i.product_id
+WHERE p.available AND i.quantity > 0
+  AND i.seller_id IS DISTINCT FROM CAST(:buyer_id AS INTEGER)
+GROUP BY i.product_id
+''', buyer_id=buyer_id)
+        return {row.product_id: row for row in rows}

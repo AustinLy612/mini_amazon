@@ -68,6 +68,8 @@ class CheckoutTests(unittest.TestCase):
         for q in ('-1','1.5','9999'):
             before=self.snapshot();change(q);self.assertEqual(before,self.snapshot())
         before=self.snapshot();self.assertIn(b'unavailable',change('1',8).data);self.assertEqual(before,self.snapshot())
+        self.assertIn(b'quantity of at least 1',change('0',action='add').data)
+        self.assertEqual(before,self.snapshot())
         change('0');self.assertFalse(self.sql('SELECT 1 FROM CartItems WHERE buyer_id=1 AND product_id=1'))
     def test_guest_csrf_logout_identity_and_persistence(self):
         for path in ('/cart','/checkout','/cart/items/1/2'):
@@ -99,14 +101,38 @@ class CheckoutTests(unittest.TestCase):
     def test_product_offer_to_checkout_and_history(self):
         self.login()
         self.sql('DELETE FROM CartItems WHERE buyer_id=1')
-        page = self.client.get('/products/1')
-        self.assertEqual(page.status_code, 200)
-        token = re.search(rb'name="csrf_token"[^>]*value="([^"]+)"', page.data).group(1).decode()
-        added = self.client.post('/cart/items/1/2', data=dict(csrf_token=token, quantity='1', action='add'), follow_redirects=True)
-        self.assertEqual(added.status_code, 200)
-        self.assertEqual(self.client.get('/api/cart').get_json()['total'], '18.00')
-        placed = self.checkout(token, total='18.00')
+        shop = self.client.get('/').data
+        self.assertIn(b'action="/cart/items/4/2"', shop)
+        self.assertNotIn(b'action="/cart/items/1/', shop)
+        self.assertIn(b'Choose seller', shop)
+        product = self.client.get('/products/1').data
+        token = re.search(rb'name="csrf_token"[^>]*value="([^"]+)"', product).group(1).decode()
+        for path, quantity, source in [('/cart/items/4/2', '1', shop),
+                                       ('/cart/items/1/2', '1', product),
+                                       ('/cart/items/1/3', '2', product)]:
+            self.assertIn(f'action="{path}"'.encode(), source)
+            added = self.client.post(path, data=dict(csrf_token=token, quantity=quantity, action='add'))
+            self.assertEqual(added.location, '/cart')
+        self.assertEqual(self.client.get('/api/cart').get_json()['total'], '66.00')
+        placed = self.checkout(token, total='66.00')
         self.assertEqual(placed.status_code, 200)
         self.assertIn(b'Order placed', placed.data)
         self.assertEqual(self.client.get('/api/cart').get_json()['items'], [])
-        self.assertIn(b'18.00', self.client.get('/account/purchases').data)
+        self.assertIn(b'66.00', self.client.get('/account/purchases').data)
+
+        order_id = self.sql('SELECT id FROM Orders')[0][0]
+        self.assertEqual(self.sql('SELECT balance FROM Users WHERE id IN (2,3) ORDER BY id'),
+                         [(Decimal('30'),), (Decimal('36'),)])
+        for seller, remaining, revenue, lines in [(2, 11, '30.00', [(1, 1), (4, 1)]),
+                                                    (3, 6, '36.00', [(1, 2)])]:
+            self.login(seller)
+            overview = self.client.get('/api/seller/overview').get_json()
+            self.assertEqual(overview['sales']['revenue'], revenue)
+            orders = self.client.get('/api/seller/orders').get_json()
+            self.assertEqual([order['id'] for order in orders['items']], [order_id])
+            order = self.client.get(f'/api/seller/orders/{order_id}').get_json()
+            self.assertEqual(sorted((item['product_id'], item['quantity']) for item in order['items']), lines)
+            inventory = self.client.get('/api/seller/inventory').get_json()
+            self.assertEqual(next(item['quantity'] for item in inventory['items'] if item['product_id'] == 1), remaining)
+        self.login(4)
+        self.assertEqual(self.client.get(f'/api/seller/orders/{order_id}').status_code, 404)

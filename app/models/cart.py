@@ -41,6 +41,8 @@ class Cart:
     def change(buyer, product, seller, quantity, add=False):
         if not isinstance(quantity,int) or not 0 <= quantity <= 999:
             raise CartError('Quantity must be a whole number between 0 and 999.')
+        if add and quantity == 0:
+            raise CartError('Enter a quantity of at least 1 to add an item.')
         with app.db.engine.begin() as c:
             c.execute(text('SELECT id FROM Users WHERE id=:b FOR UPDATE'),dict(b=buyer))
             args=dict(b=buyer,p=product,s=seller,q=quantity)

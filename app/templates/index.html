@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from 'carts/_add_to_cart.html' import purchase_action with context %}
 {% block content %}
 <section class="shop-intro">
   <div><p class="eyebrow">MINI AMAZON</p><h1>Your next everyday find.</h1><p>Browse products from our marketplace.</p><a class="btn btn-dark" href="#products">Browse products</a></div>
@@ -11,9 +12,9 @@
     <article class="product-card">
       <div class="product-art" aria-hidden="true">{% include 'carts/_product_icon.html' %}</div>
       <div class="product-info"><span class="text-muted">Product #{{ product.id }}</span><h3><a href="{{ url_for('index.product_detail', product_id=product.id) }}">{{ product.name }}</a></h3><p class="product-price">${{ '%.2f'|format(product.price) }}</p>
-      <a class="btn btn-dark" href="{{ url_for('index.product_detail', product_id=product.id) }}">Choose seller &amp; add to cart</a>
+      {{ purchase_action(product.id, offer_options.get(product.id), wishlist_form) }}
       {% if current_user.is_authenticated %}
-      <form action="{{ url_for('wishlist.wishlist_add', product_id=product.id) }}" method="post">{{ wishlist_form.hidden_tag() }}<button class="btn btn-light" type="submit">Add to Wishlist</button></form>
+      <form class="save-product" action="{{ url_for('wishlist.wishlist_add', product_id=product.id) }}" method="post">{{ wishlist_form.hidden_tag() }}<button class="btn btn-light" type="submit">Add to Wishlist</button></form>
       {% else %}<a href="{{ url_for('users.login') }}">Log in to save</a>{% endif %}
       </div>
     </article>

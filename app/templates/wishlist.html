@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% from 'carts/_add_to_cart.html' import purchase_action with context %}
 {% block content %}
 <h1>Your wishlist</h1>
-<p>Choose a product to see its sellers and add it to your cart. Saving an item does not reserve stock.</p>
+<p>Add an available item to your cart or compare offers from multiple sellers.</p>
 <p><a href="{{ url_for('index.index') }}">Continue shopping</a></p>
 {% if items %}<div class="table-scroll"><table class="table">
-<thead><tr><th>Product</th><th>Price</th><th>Saved</th><th></th></tr></thead>
-<tbody>{% for item in items %}<tr><td><a href="{{ url_for('index.product_detail',product_id=item.pid) }}">{{ item.name }}</a></td><td>${{ '%.2f'|format(item.price) }}</td><td>{{ humanize_time(item.time_added) }}</td><td><a class="btn btn-dark" href="{{ url_for('index.product_detail',product_id=item.pid) }}">Choose seller &amp; add to cart</a></td></tr>{% endfor %}</tbody>
+<thead><tr><th>Product</th><th>Price</th><th>Saved</th><th>Purchase</th></tr></thead>
+<tbody>{% for item in items %}<tr><td><a href="{{ url_for('index.product_detail',product_id=item.pid) }}">{{ item.name }}</a></td><td>${{ '%.2f'|format(item.price) }}</td><td>{{ humanize_time(item.time_added) }}</td><td>{{ purchase_action(item.pid, offer_options.get(item.pid), cart_form) }}</td></tr>{% endfor %}</tbody>
 </table></div>{% else %}<p>Your wishlist is empty.</p>{% endif %}
 {% endblock %}
