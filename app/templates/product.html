@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} · Mini Amazon{% endblock %}
+{% block content %}
+<a href="{{ url_for('index.index') }}">Back to shop</a>
+<h1>{{ product.name }}</h1>
+<p class="product-price">${{ '%.2f'|format(product.price) }}</p>
+<h2>Choose a seller</h2>
+<p>Select a quantity, then add the item to your cart. You can review the total and place your order there.</p>
+{% if not product.available %}<p role="status">This product is currently unavailable.</p>
+{% else %}
+<div class="product-grid">
+{% for offer in offers %}<article class="query-card"><h3>{{ offer.seller_name }}</h3><p>{{ offer.quantity }} in stock</p>
+{% if offer.quantity <= 0 %}<p>Out of stock</p>
+{% elif current_user.is_authenticated and offer.seller_id == current_user.id|int %}<p>This is your listing.</p>
+{% elif current_user.is_authenticated %}
+<form method="post" action="{{ url_for('carts.change',product=product.id,seller=offer.seller_id) }}">
+{{ form.hidden_tag() }}<input type="hidden" name="action" value="add">
+<label for="quantity-{{ offer.seller_id }}">Quantity</label>
+<input id="quantity-{{ offer.seller_id }}" name="quantity" type="number" min="1" max="{{ [offer.quantity,999]|min }}" value="1" required>
+<button class="btn btn-dark" type="submit">Add to cart</button></form>
+{% else %}<a class="btn btn-dark" href="{{ url_for('users.login',next=url_for('index.product_detail',product_id=product.id)) }}">Log in to add to cart</a>
+{% endif %}</article>
+{% else %}<p>No sellers currently offer this product.</p>{% endfor %}
+</div>{% endif %}
+{% endblock %}

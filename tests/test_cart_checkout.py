@@ -95,3 +95,18 @@ class CheckoutTests(unittest.TestCase):
         self.assertIn(b'No available listings',r.data)
         self.assertEqual(self.client.get('/cart/items/1/2').location,'/cart')
         self.assertEqual(len(self.sql('SELECT id FROM Users')),4)
+
+    def test_product_offer_to_checkout_and_history(self):
+        self.login()
+        self.sql('DELETE FROM CartItems WHERE buyer_id=1')
+        page = self.client.get('/products/1')
+        self.assertEqual(page.status_code, 200)
+        token = re.search(rb'name="csrf_token"[^>]*value="([^"]+)"', page.data).group(1).decode()
+        added = self.client.post('/cart/items/1/2', data=dict(csrf_token=token, quantity='1', action='add'), follow_redirects=True)
+        self.assertEqual(added.status_code, 200)
+        self.assertEqual(self.client.get('/api/cart').get_json()['total'], '18.00')
+        placed = self.checkout(token, total='18.00')
+        self.assertEqual(placed.status_code, 200)
+        self.assertIn(b'Order placed', placed.data)
+        self.assertEqual(self.client.get('/api/cart').get_json()['items'], [])
+        self.assertIn(b'18.00', self.client.get('/account/purchases').data)

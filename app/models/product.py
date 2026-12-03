@@ -37,3 +37,12 @@ WHERE available = :available
 ''',
                               available=available)
         return [Product(*row) for row in rows]
+
+    @staticmethod
+    def offers(product_id):
+        return app.db.execute('''
+SELECT i.seller_id, u.firstname || ' ' || u.lastname AS seller_name, i.quantity
+FROM Inventory i JOIN Users u ON u.id=i.seller_id
+WHERE i.product_id=:product_id
+ORDER BY i.quantity DESC, i.seller_id
+''', product_id=product_id)

@@ -34,3 +34,7 @@ section { color: inherit; text-align: left; }
 @media(max-width:900px) { .header-inner { gap: 18px; }.site-nav { order: 3; width: 100%; }.product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }.intro-art { width: 120px; } }
 @media(max-width:600px) { .main { padding: 24px 16px 40px; }.header-inner { padding: 16px; }.site-nav { gap: 13px; }.account-name { display: none; }.account-nav { gap: 10px; }.shop-intro { padding: 28px 24px; }.intro-art { display: none; }.product-grid { grid-template-columns: 1fr; }.section-heading { gap: 12px; flex-wrap: wrap; }.auth-panel { padding: 24px; }.site-footer { margin: 0 16px; }.table th,.table td { padding: 12px; } }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } }
+.product-info > .btn { margin-bottom: 12px; }
+.product-info h3 a { text-decoration: none; }
+.query-card input[type=number] { width: 85px; margin-bottom: 12px; }
+.query-card button { margin-top: 8px; }

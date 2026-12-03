@@ -7,6 +7,6 @@
 {% if error %}<p role="alert">{{ error }}</p>{% else %}
 <p>Requested {{ k }}; showing {{ products|length }} products. Sorted by price, highest first.</p>
 <div class="table-scroll"><table class="table"><thead><tr><th>ID</th><th>Product</th><th>Price</th></tr></thead>
-<tbody>{% for p in products %}<tr><td>{{ p.id }}</td><td>{{ p.name }}</td><td>${{ '%.2f'|format(p.price) }}</td></tr>
+<tbody>{% for p in products %}<tr><td>{{ p.id }}</td><td><a href="{{ url_for('index.product_detail',product_id=p.id) }}">{{ p.name }}</a></td><td>${{ '%.2f'|format(p.price) }}</td></tr>
 {% else %}<tr><td colspan="3">No products found.</td></tr>{% endfor %}</tbody></table></div>{% endif %}
 {% endblock %}

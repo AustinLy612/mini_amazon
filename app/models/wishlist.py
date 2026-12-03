@@ -2,19 +2,21 @@ from flask import current_app as app
 
 
 class WishlistItem:
-    def __init__(self, id, uid, pid, time_added):
+    def __init__(self, id, uid, pid, time_added, name=None, price=None):
         self.id = id
         self.uid = uid
         self.pid = pid
         self.time_added = time_added
+        self.name = name
+        self.price = price
 
     @staticmethod
     def get_all_by_uid(uid):
         rows = app.db.execute("""
-SELECT id, uid, pid, time_added
-FROM Wishes
-WHERE uid = :uid
-ORDER BY time_added DESC, id DESC
+SELECT w.id, w.uid, w.pid, w.time_added, p.name, p.price
+FROM Wishes w JOIN Products p ON p.id=w.pid
+WHERE w.uid = :uid
+ORDER BY w.time_added DESC, w.id DESC
 """, uid=uid)
         return [WishlistItem(*row) for row in rows]
 

@@ -10,7 +10,8 @@
   {% for product in avail_products %}
     <article class="product-card">
       <div class="product-art" aria-hidden="true">{% include 'carts/_product_icon.html' %}</div>
-      <div class="product-info"><span class="text-muted">Product #{{ product.id }}</span><h3>{{ product.name }}</h3><p class="product-price">${{ '%.2f'|format(product.price) }}</p>
+      <div class="product-info"><span class="text-muted">Product #{{ product.id }}</span><h3><a href="{{ url_for('index.product_detail', product_id=product.id) }}">{{ product.name }}</a></h3><p class="product-price">${{ '%.2f'|format(product.price) }}</p>
+      <a class="btn btn-dark" href="{{ url_for('index.product_detail', product_id=product.id) }}">Choose seller &amp; add to cart</a>
       {% if current_user.is_authenticated %}
       <form action="{{ url_for('wishlist.wishlist_add', product_id=product.id) }}" method="post">{{ wishlist_form.hidden_tag() }}<button class="btn btn-light" type="submit">Add to Wishlist</button></form>
       {% else %}<a href="{{ url_for('users.login') }}">Log in to save</a>{% endif %}
@@ -20,9 +21,6 @@
   </div>
 </section>
 {% if current_user.is_authenticated %}
-<section class="recent-purchases"><div class="section-heading"><h2>Recent purchases</h2><a href="{{ url_for('milestone3.purchases') }}">View orders</a></div>
-<div class="table-scroll"><table class="table"><thead><tr><th>Purchase</th><th>Product ID</th><th>Purchased at</th></tr></thead><tbody>
-{% for purchase in purchase_history %}<tr><td>#{{ purchase.id }}</td><td>{{ purchase.pid }}</td><td>{{ purchase.time_purchased }}</td></tr>{% else %}<tr><td colspan="3">You have no purchases yet.</td></tr>{% endfor %}
-</tbody></table></div></section>
+<section class="recent-purchases"><h2>Your orders</h2><p>View completed checkouts and fulfillment status in your purchase history.</p><a class="btn btn-light" href="{{ url_for('milestone3.purchases') }}">View purchase history</a></section>
 {% endif %}
 {% endblock %}
