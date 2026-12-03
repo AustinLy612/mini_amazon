@@ -1,67 +1,42 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <title>Mini Amazon</title>
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Mini Amazon{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/example.css') }}">
-  <style>
-    body {
-        font-family: "Lato", sans-serif;
-    }
-
-    .main-head {
-        height: 150px;
-        background: #FFF;
-    }
-
-    .sidenav {
-        height: 100%;
-        background-color: #000;
-        overflow-x: hidden;
-        padding-top: 20px;
-    }
-
-    .main {
-        padding: 0px 10px;
-    }
-
-    .login-main-text {
-        margin-top: 20%;
-        padding: 60px;
-        color: #fff;
-    }
-
-    .login-main-text h2 {
-        font-weight: 300;
-    }
-
-    .btn-black {
-        background-color: #000 !important;
-        color: #fff;
-    }
-  </style>
   {% block styles %}{% endblock %}
 </head>
-
 <body>
-  <div class="sidenav">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
     {% block msg %}
-      <h1 style="color:aliceblue">Welcome to CompSci 316 Mini Amazon!</h1>
-      <nav><a class="btn btn-light" href="{{ url_for('index.index') }}">Catalog</a> <a class="btn btn-light" href="{{ url_for('milestone3.overview') }}">Explore</a> <a class="btn btn-light" href="{{ url_for('milestone3.top_products') }}">Top products</a>{% if current_user.is_authenticated %} <a class="btn btn-light" href="{{ url_for('milestone3.purchases') }}">Purchase history</a>{% endif %}</nav>
-      <div style="color: aliceblue; text-align: right; margin-bottom: 25px">
+    <div class="header-inner">
+      <a class="brand" href="{{ url_for('index.index') }}">mini amazon<span>Marketplace</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="{{ url_for('index.index') }}" {% if request.endpoint == 'index.index' %}aria-current="page"{% endif %}>Shop</a>
+        <a href="{{ url_for('milestone3.overview') }}">Explore</a>
+        <a href="{{ url_for('milestone3.top_products') }}">Top products</a>
         {% if current_user.is_authenticated %}
-          Hello {{current_user.firstname}}! <a href="{{ url_for('wishlist.wishlist') }}" class="btn btn-light">Wishlist</a> <a href="{{ url_for('carts.cart') }}" class="btn btn-light">Cart</a> <a href="{{ url_for('sellers.overview') }}" class="btn btn-light">Seller center</a> <a href="{{ url_for('users.logout') }}" type="button" class="btn btn-light">Log out</a>
+        <a href="{{ url_for('milestone3.purchases') }}">Purchases</a>
+        <a href="{{ url_for('wishlist.wishlist') }}">Wishlist</a>
+        <a href="{{ url_for('sellers.overview') }}">Seller center</a>
+        {% endif %}
+      </nav>
+      <div class="account-nav">
+        {% if current_user.is_authenticated %}
+        <span class="account-name">Hi, {{ current_user.firstname }}</span>
+        <a class="btn btn-dark" href="{{ url_for('carts.cart') }}">Cart</a>
+        <a href="{{ url_for('users.logout') }}">Log out</a>
         {% else %}
-          <a href="{{ url_for('users.login') }}" type="button" class="btn btn-light">Log in</a>
+        <a href="{{ url_for('users.login') }}">Log in</a>
+        <a class="btn btn-dark" href="{{ url_for('users.register') }}">Register</a>
         {% endif %}
       </div>
+    </div>
     {% endblock %}
-  </div>
-  <div class="main">
-    {% block content %}{% endblock %}
-  </div>
+  </header>
+  <main id="main" class="main">{% block content %}{% endblock %}</main>
+  <footer class="site-footer"><span>Mini Amazon</span><a href="{{ url_for('index.index') }}">Browse products</a></footer>
 </body>
-
 </html>

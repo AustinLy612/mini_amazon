@@ -84,3 +84,14 @@
 @media (max-width: 950px) { .seller-stats { grid-template-columns: repeat(2,minmax(0,1fr)); } .seller-order-card-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 700px) { .seller-workspace { padding: 16px 4px 32px; } .seller-header { padding: 22px; flex-direction: column; align-items: flex-start; } .seller-header h1 { font-size: 25px; } .seller-two-columns { grid-template-columns: 1fr; gap: 0; } .seller-panel { padding: 16px; } .seller-stat { padding: 16px; } .seller-stat > strong { font-size: 25px; } .seller-panel-heading { flex-wrap: wrap; } .seller-field { min-width: 0; width: 100%; } .seller-chart-row { grid-template-columns: 82px minmax(10px,1fr) 80px; gap: 7px; } }
 @media (max-width: 700px) { .seller-table-hint { display: block; } }
+
+/* Match the storefront while keeping seller tables and controls intact. */
+.seller-workspace { color: #20352f; padding: 0 0 32px; }
+.seller-header { background: #284e41; border-radius: 8px; }
+.seller-eyebrow,.seller-subtitle { color: #e0ebe4; }
+.seller-workspace a { color: #284e41; }
+.seller-tabs a.is-active { border-color: #284e41; color: #284e41; }
+.seller-button { background: #284e41; border-color: #284e41; font-size: 14px; }
+.seller-button:hover { background: #183b2e; border-color: #183b2e; }
+.seller-button-light { background: #fff; }
+.seller-stat,.seller-panel { border-radius: 8px; box-shadow: none; }
