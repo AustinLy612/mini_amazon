@@ -1,0 +1,21 @@
+{% extends "sellers/_layout.html" %}
+{% block seller_title %}Create a new product{% endblock %}
+{% block seller_subtitle %}Add a product that is not in the catalog yet and list your first units.{% endblock %}
+{% block seller_content %}
+<section class="seller-panel">
+  <div class="seller-panel-heading"><h2>Product details</h2><a href="{{ url_for('sellers.inventory') }}">← Back to inventory</a></div>
+  <form method="POST" action="{{ url_for('sellers.new_product') }}" novalidate>
+    {{ form.csrf_token }}
+    <div class="seller-form-grid">
+      {% for field in [form.name, form.category, form.price, form.quantity, form.description] %}
+      <div class="{{ 'seller-wide' if field.name in ('name', 'description') else '' }}">
+        {{ field.label }}
+        {% if field.name == 'description' %}{{ field(rows=3, maxlength=1000) }}{% elif field.name == 'price' %}{{ field(type='text', inputmode='decimal', placeholder='19.99') }}{% elif field.name == 'quantity' %}{{ field(type='number', min=0, step=1) }}{% else %}{{ field(maxlength=255) }}{% endif %}
+        {% for error in field.errors %}<span class="field-error" role="alert">{{ error }}</span>{% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+    <p><button class="seller-button" type="submit">Create product</button></p>
+  </form>
+</section>
+{% endblock %}

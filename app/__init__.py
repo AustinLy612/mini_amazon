@@ -32,5 +32,19 @@ def create_app():
 
     from .milestone3 import bp as milestone3_bp
     app.register_blueprint(milestone3_bp)
+
+    from .account import bp as account_bp
+    app.register_blueprint(account_bp)
+
+    from .reviews import bp as reviews_bp
+    app.register_blueprint(reviews_bp)
+
+    @app.template_filter('short_date')
+    def short_date(value):
+        if value is None:
+            return ''
+        if isinstance(value, str):
+            return value[:10]
+        return value.strftime('%b %d, %Y')
     
     return app

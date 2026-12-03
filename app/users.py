@@ -3,7 +3,7 @@ from werkzeug.urls import url_parse
 from flask_login import login_user, logout_user, current_user
 from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField, BooleanField, SubmitField
-from wtforms.validators import ValidationError, DataRequired, Email, EqualTo
+from wtforms.validators import ValidationError, DataRequired, Email, EqualTo, Length
 
 from .models.user import User
 
@@ -39,13 +39,13 @@ def login():
 
 
 class RegistrationForm(FlaskForm):
-    firstname = StringField('First Name', validators=[DataRequired()])
-    lastname = StringField('Last Name', validators=[DataRequired()])
-    email = StringField('Email', validators=[DataRequired(), Email()])
-    password = PasswordField('Password', validators=[DataRequired()])
+    firstname = StringField('First Name', validators=[DataRequired(), Length(max=255)])
+    lastname = StringField('Last Name', validators=[DataRequired(), Length(max=255)])
+    email = StringField('Email', validators=[DataRequired(), Email(), Length(max=254)])
+    password = PasswordField('Password', validators=[DataRequired(), Length(min=8, max=128, message='Password must be 8 to 128 characters long.')])
     password2 = PasswordField(
         'Repeat Password', validators=[DataRequired(),
-                                       EqualTo('password')])
+                                       EqualTo('password', message='Passwords must match.')])
     submit = SubmitField('Register')
 
     def validate_email(self, email):
@@ -71,4 +71,5 @@ def register():
 @bp.route('/logout')
 def logout():
     logout_user()
+    flash('You have been logged out.')
     return redirect(url_for('index.index'))

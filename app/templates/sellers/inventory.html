@@ -4,7 +4,7 @@
 {% block seller_subtitle %}Keep quantities current so buyers can order with confidence.{% endblock %}
 {% block seller_content %}
 <section class="seller-panel">
-  <div class="seller-panel-heading"><h2>Product listings</h2><a class="seller-button" href="{{ url_for('sellers.add_listing') }}">+ Add a listing</a></div>
+  <div class="seller-panel-heading"><h2>Product listings</h2><div class="seller-heading-actions"><a class="seller-button seller-button-light" href="{{ url_for('sellers.new_product') }}">+ Create new product</a><a class="seller-button" href="{{ url_for('sellers.add_listing') }}">+ Add a listing</a></div></div>
   <form class="seller-filters" method="GET" action="{{ url_for('sellers.inventory') }}">
     <div class="seller-field seller-search"><label for="inventory-search">Search products</label><input id="inventory-search" name="q" value="{{ query }}" maxlength="100" placeholder="Product name or ID"></div>
     <div class="seller-field"><label for="inventory-sort">Sort by</label><select id="inventory-sort" name="sort">

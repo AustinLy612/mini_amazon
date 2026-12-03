@@ -1,27 +1,77 @@
 {% extends "base.html" %}
 {% from 'carts/_add_to_cart.html' import purchase_action with context %}
+{% from '_stars.html' import stars %}
 {% block content %}
-<section class="shop-intro">
-  <div><p class="eyebrow">MINI AMAZON</p><h1>Your next everyday find.</h1><p>Browse products from our marketplace.</p><a class="btn btn-dark" href="#products">Browse products</a></div>
+<section class="shop-intro shop-intro-compact">
+  <div><p class="eyebrow">MINI AMAZON</p><h1>Your next everyday find.</h1><p>Search, filter and compare products from every seller in our marketplace.</p></div>
   <div class="intro-art" aria-hidden="true">{% include 'carts/_product_icon.html' %}</div>
 </section>
-<section id="products">
-  <div class="section-heading"><h2>Products for sale</h2><span>{{ avail_products|length }} products</span></div>
-  <div class="product-grid">
-  {% for product in avail_products %}
-    <article class="product-card">
-      <div class="product-art" aria-hidden="true">{% include 'carts/_product_icon.html' %}</div>
-      <div class="product-info"><span class="text-muted">Product #{{ product.id }}</span><h3><a href="{{ url_for('index.product_detail', product_id=product.id) }}">{{ product.name }}</a></h3><p class="product-price">${{ '%.2f'|format(product.price) }}</p>
-      {{ purchase_action(product.id, offer_options.get(product.id), wishlist_form) }}
-      {% if current_user.is_authenticated %}
-      <form class="save-product" action="{{ url_for('wishlist.wishlist_add', product_id=product.id) }}" method="post">{{ wishlist_form.hidden_tag() }}<button class="btn btn-light" type="submit">Add to Wishlist</button></form>
-      {% else %}<a href="{{ url_for('users.login') }}">Log in to save</a>{% endif %}
-      </div>
-    </article>
-  {% else %}<p>No products are available right now.</p>{% endfor %}
-  </div>
-</section>
-{% if current_user.is_authenticated %}
-<section class="recent-purchases"><h2>Your orders</h2><p>View completed checkouts and fulfillment status in your purchase history.</p><a class="btn btn-light" href="{{ url_for('milestone3.purchases') }}">View purchase history</a></section>
-{% endif %}
+<form id="filters" method="get" action="{{ url_for('index.index') }}#products" role="search" aria-label="Search and filter products"></form>
+<div id="products" class="shop-layout">
+  <aside class="filter-panel" aria-label="Filters">
+    <h2>Filters</h2>
+    <label for="f-category">Category</label>
+    <select form="filters" id="f-category" name="category">
+      <option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c }}" {% if filters.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+    <fieldset class="price-range"><legend>Price ($)</legend>
+      <label class="sr-only" for="f-min">Minimum price</label><input form="filters" id="f-min" name="min_price" inputmode="decimal" placeholder="Min" value="{{ request.args.get('min_price', '') }}">
+      <span aria-hidden="true">–</span>
+      <label class="sr-only" for="f-max">Maximum price</label><input form="filters" id="f-max" name="max_price" inputmode="decimal" placeholder="Max" value="{{ request.args.get('max_price', '') }}">
+    </fieldset>
+    <label for="f-rating">Customer rating</label>
+    <select form="filters" id="f-rating" name="min_rating">
+      <option value="">Any rating</option>
+      {% for r in [4, 3, 2, 1] %}<option value="{{ r }}" {% if filters.min_rating == r %}selected{% endif %}>{{ r }}★ &amp; up</option>{% endfor %}
+    </select>
+    <label class="check"><input form="filters" type="checkbox" name="in_stock" value="1" {% if filters.in_stock %}checked{% endif %}> In stock only</label>
+    <button form="filters" class="btn btn-dark full" type="submit">Apply filters</button>
+    <a class="btn btn-light full" href="{{ url_for('index.index') }}#products">Clear all</a>
+  </aside>
+  <section class="results" aria-live="polite">
+    <div class="search-bar">
+      <label class="sr-only" for="f-q">Search products</label>
+      <input form="filters" id="f-q" name="q" type="search" maxlength="100" value="{{ filters.q }}" placeholder="Search by name, description or category">
+      <label class="sr-only" for="f-sort">Sort by</label>
+      <select form="filters" id="f-sort" name="sort" onchange="this.form.submit()">
+        {% for key, (label, _) in sorts.items() %}<option value="{{ key }}" {% if filters.sort == key %}selected{% endif %}>Sort: {{ label }}</option>{% endfor %}
+      </select>
+      <button form="filters" class="btn btn-dark" type="submit">Search</button>
+    </div>
+    {% for error in errors %}<p class="form-alert" role="alert">{{ error }}</p>{% endfor %}
+    <div class="section-heading results-heading">
+      <h2>{% if filters.q %}Results for “{{ filters.q }}”{% elif active_filters %}Filtered products{% else %}Products for sale{% endif %}</h2>
+      <span>{% if results.total %}Showing {{ results.first }}–{{ results.last }} of {{ results.total }} product{{ '' if results.total == 1 else 's' }}{% else %}0 products{% endif %}</span>
+    </div>
+    <div class="product-grid">
+    {% for product in results['items'] %}
+      <article class="product-card">
+        <a class="product-art art-{{ product.id % 4 }}" href="{{ url_for('index.product_detail', product_id=product.id) }}" tabindex="-1" aria-hidden="true">{% include 'carts/_product_icon.html' %}</a>
+        <div class="product-info">
+          <span class="text-muted">{{ product.category }} · #{{ product.id }}</span>
+          <h3><a href="{{ url_for('index.product_detail', product_id=product.id) }}">{{ product.name }}</a></h3>
+          <p class="card-rating">{{ stars(product.avg_rating, product.review_count) }}</p>
+          <p class="product-price">${{ '%.2f'|format(product.price) }}</p>
+          <p class="stock-line {{ '' if product.stock > 0 else 'out' }}">{% if product.stock > 0 %}In stock · {{ product.seller_count }} seller{{ '' if product.seller_count == 1 else 's' }}{% else %}Out of stock{% endif %}</p>
+          {{ purchase_action(product.id, offer_options.get(product.id), wishlist_form) }}
+          {% if current_user.is_authenticated %}
+          <form class="save-product" action="{{ url_for('wishlist.wishlist_add', product_id=product.id) }}" method="post">{{ wishlist_form.hidden_tag() }}<button class="btn btn-light" type="submit">Add to Wishlist</button></form>
+          {% else %}<p class="save-product"><a href="{{ url_for('users.login') }}">Log in to save</a></p>{% endif %}
+        </div>
+      </article>
+    {% else %}
+      <div class="empty-results"><h3>No products match your search.</h3><p class="text-muted">Try a different keyword or clear some filters.</p><a class="btn btn-light" href="{{ url_for('index.index') }}#products">Clear all filters</a></div>
+    {% endfor %}
+    </div>
+    {% if results.pages > 1 %}
+    <nav class="pager" aria-label="Product pages">
+      {% set args = request.args.to_dict() %}
+      {% if results.page > 1 %}<a href="{{ url_for('index.index', **dict(args, page=results.page - 1)) }}#products">← Previous</a>{% endif %}
+      {% for n in range(1, results.pages + 1) %}<a href="{{ url_for('index.index', **dict(args, page=n)) }}#products" {% if n == results.page %}aria-current="page"{% endif %}>{{ n }}</a>{% endfor %}
+      {% if results.page < results.pages %}<a href="{{ url_for('index.index', **dict(args, page=results.page + 1)) }}#products">Next →</a>{% endif %}
+    </nav>
+    {% endif %}
+  </section>
+</div>
 {% endblock %}

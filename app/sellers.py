@@ -10,10 +10,11 @@ from flask import (Blueprint, current_app, flash, jsonify, redirect,
 from flask_login import current_user
 from flask_wtf import FlaskForm
 from werkzeug.datastructures import MultiDict
-from wtforms import IntegerField, SubmitField
-from wtforms.validators import InputRequired, NumberRange
+from wtforms import DecimalField, IntegerField, SelectField, StringField, SubmitField, TextAreaField
+from wtforms.validators import DataRequired, InputRequired, Length, NumberRange, Optional, ValidationError
 from wtforms.widgets import HiddenInput
 
+from .models.product import CATEGORIES, Product, ProductError
 from .models.seller import MAX_QUANTITY, Seller, SellerError
 
 
@@ -31,6 +32,20 @@ class QuantityForm(FlaskForm):
     quantity = IntegerField('Quantity', validators=[InputRequired(), NumberRange(min=0, max=MAX_QUANTITY)])
     expected_quantity = IntegerField('Previous quantity', widget=HiddenInput(),
                                     validators=[InputRequired(), NumberRange(min=0, max=MAX_QUANTITY)])
+
+
+class NewProductForm(FlaskForm):
+    name = StringField('Product name', validators=[DataRequired(), Length(max=255)])
+    category = SelectField('Category', choices=[(c, c) for c in CATEGORIES])
+    description = TextAreaField('Description', validators=[Optional(), Length(max=1000)])
+    price = DecimalField('Unit price ($)', places=2,
+                         validators=[InputRequired(), NumberRange(min=Decimal('0.01'), max=Decimal('1000000'))])
+    quantity = IntegerField('Initial quantity', validators=[InputRequired(), NumberRange(min=0, max=MAX_QUANTITY)])
+    submit = SubmitField('Create product')
+
+    def validate_price(self, field):
+        if field.data is not None and field.data != field.data.quantize(Decimal('0.01')):
+            raise ValidationError('Use at most two decimal places.')
 
 
 class RemoveForm(FlaskForm):
@@ -167,6 +182,27 @@ def add_listing():
     return render_template('sellers/add_listing.html',
                            data=Seller.catalog(current_user.id, query=query, page=page),
                            query=query, form=ListingForm(), active='inventory')
+
+
+@bp.route('/seller/products/new', methods=['GET', 'POST'])
+@authenticated
+def new_product():
+    form = NewProductForm()
+    status = 200
+    if request.method == 'POST':
+        status = 422
+        if form.validate_on_submit():
+            try:
+                Product.create(current_user.id, form.name.data, form.category.data,
+                               (form.description.data or '').strip(), form.price.data, form.quantity.data)
+            except ProductError as error:
+                form.name.errors.append(str(error))
+                status = 409
+            else:
+                flash(f'Created "{" ".join(form.name.data.split())}" with {form.quantity.data} units in stock.',
+                      'success')
+                return redirect(url_for('sellers.inventory'), code=303)
+    return render_template('sellers/new_product.html', form=form, active='inventory'), status
 
 
 @bp.route('/seller/inventory/<int:product_id>/quantity', methods=['POST'])

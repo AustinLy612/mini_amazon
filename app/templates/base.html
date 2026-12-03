@@ -25,7 +25,7 @@
       </nav>
       <div class="account-nav">
         {% if current_user.is_authenticated %}
-        <span class="account-name">Hi, {{ current_user.firstname }}</span>
+        <a class="account-name" href="{{ url_for('account.account') }}" {% if request.endpoint == 'account.account' %}aria-current="page"{% endif %}>Hi, {{ current_user.firstname }} · Account</a>
         <a class="btn btn-dark" href="{{ url_for('carts.cart') }}">Cart</a>
         <a href="{{ url_for('users.logout') }}">Log out</a>
         {% else %}
@@ -36,7 +36,7 @@
     </div>
     {% endblock %}
   </header>
-  <main id="main" class="main">{% block content %}{% endblock %}</main>
+  <main id="main" class="main">{% block flashes %}{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-stack">{% for category, message in messages %}<div class="flash flash-{{ category }}" role="status">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}{% endblock %}{% block content %}{% endblock %}</main>
   <footer class="site-footer"><span>Mini Amazon</span><a href="{{ url_for('index.index') }}">Browse products</a></footer>
 </body>
 </html>

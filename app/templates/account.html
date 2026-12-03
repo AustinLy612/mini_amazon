@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% from '_stars.html' import stars %}
+{% block title %}Your account · Mini Amazon{% endblock %}
+{% block content %}
+{% macro field_row(field, wide=false) -%}
+<div class="{{ 'wide' if wide else '' }}">{{ field.label }}{{ field(**kwargs) }}{% for error in field.errors %}<span class="field-error" role="alert">{{ error }}</span>{% endfor %}</div>
+{%- endmacro %}
+<div class="page-title"><p class="eyebrow">YOUR ACCOUNT · MEMBER #{{ profile.id }}</p><h1>Hello, {{ profile.firstname }}</h1><p class="text-muted">Manage your profile, password and balance.</p></div>
+<div class="account-grid">
+  <section class="account-card">
+    <h2>Profile details</h2>
+    <form method="post" action="{{ url_for('account.update_profile') }}" novalidate>
+      {{ profile_form.hidden_tag() }}
+      <div class="form-grid">
+        {{ field_row(profile_form.firstname, maxlength=255) }}
+        {{ field_row(profile_form.lastname, maxlength=255) }}
+        {{ field_row(profile_form.email, true, maxlength=254) }}
+        {{ field_row(profile_form.address, true, rows=2, maxlength=500) }}
+      </div>
+      {{ profile_form.submit(class_='btn btn-dark') }}
+    </form>
+  </section>
+  <section class="account-card balance-card">
+    <h2>Account balance</h2>
+    <p class="balance-amount">${{ '%.2f'|format(profile.balance) }}</p>
+    <p class="text-muted">Checkout pays from this balance. Sales you make are credited here.</p>
+    <form method="post" action="{{ url_for('account.balance') }}" novalidate>
+      {{ balance_form.hidden_tag() }}
+      {{ field_row(balance_form.amount, type='text', inputmode='decimal', placeholder='50.00') }}
+      <div class="button-row">{{ balance_form.deposit(class_='btn btn-dark') }}{{ balance_form.withdraw(class_='btn btn-light') }}</div>
+    </form>
+  </section>
+  <section class="account-card">
+    <h2>Change password</h2>
+    <form method="post" action="{{ url_for('account.change_password') }}" novalidate>
+      {{ password_form.hidden_tag() }}
+      <div class="form-grid single">
+        {{ field_row(password_form.current_password, autocomplete='current-password') }}
+        {{ field_row(password_form.new_password, autocomplete='new-password') }}
+        {{ field_row(password_form.confirm, autocomplete='new-password') }}
+      </div>
+      {{ password_form.submit(class_='btn btn-dark') }}
+    </form>
+  </section>
+  <section class="account-card">
+    <h2>Your reviews</h2>
+    <ul class="review-list compact">
+      {% for review in reviews %}
+      <li class="review"><div class="review-head">{{ stars(review.rating) }} <a href="{{ url_for('index.product_detail', product_id=review.product_id) }}#reviews">{{ review.name }}</a> <span class="text-muted">· {{ review.updated_at|short_date }}</span></div><p>{{ review.body }}</p></li>
+      {% else %}<li class="text-muted">You haven't reviewed any products yet.</li>{% endfor %}
+    </ul>
+    <div class="button-row"><a class="btn btn-light" href="{{ url_for('milestone3.purchases') }}">Purchase history</a><a class="btn btn-light" href="{{ url_for('sellers.inventory') }}">Seller inventory</a></div>
+  </section>
+</div>
+{% endblock %}
