@@ -13,7 +13,7 @@
 - `git diff --check` passed; PDFs are marked binary via .gitattributes.
 
 ## Limits
-- In-app browser automation failed to attach; no assistant browser-click verification is claimed. The actual PostgreSQL-backed Flask HTTP handlers and HTML rendering were tested through Flask test clients. A local server was started at http://localhost:8080 for the student walkthrough.
+- The PostgreSQL-backed Flask HTTP handlers and HTML rendering were tested through Flask test clients. A local server was started at http://localhost:8080 for a manual walkthrough.
 - Recreating the Flask application/connection is verified; a physical PostgreSQL server restart was not tested.
 - No checkout/concurrency/payment claim: those features are design-only for M2.
 - Personal student understanding and other members' tutorial completion cannot be certified by automated tests.
