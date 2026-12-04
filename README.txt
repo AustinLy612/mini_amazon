@@ -9,11 +9,9 @@ Duration: approximately 11 minutes 26 seconds, with six chapters: guest browsing
 register/login/profile, authenticated buyer, authenticated seller, extras, wrap-up.
 
 TEAM MEMBERS, ROLES, AND CONTRIBUTIONS
-Leyang Han - Users Guru: registration/login/logout, SQL-backed purchase history
-and buyer order details, the account page (profile update with case-insensitive
-unique email, password change, balance deposit/withdraw) and the public user page.
-Final integration: storefront search/filter/sort, product reviews, product
-categories, descriptions and images, seller product creation and editing.
+Leyang Han - Users Guru: account access, SQL-backed buyer purchase history and
+order details. Final integration work also connected the shared storefront,
+product-specific seller selection, wishlist, cart, and checkout flows.
 Tiancheng Yu - Products Guru: product-query design and the top-k most expensive
 products query with input validation, price ordering, and results display.
 Ziyi Shen - Carts Guru: persistent cart and wishlist, seller-specific cart
@@ -21,7 +19,8 @@ mutations, shipping-address input, atomic multi-seller checkout, stock/balance
 validation, immutable order snapshots, and cart/checkout integration tests.
 Zhiyuan Qi - Sellers Guru: inventory management, seller-specific order history,
 per-item fulfillment, seller dashboard, shared-schema integration and testing.
-REPORT.pdf lists every final feature with its status.
+The final integration preserves these contributions and validates the buyer
+checkout-to-seller-order flow. REPORT.pdf lists the final feature statuses.
 
 PROGRESS SINCE MILESTONE 3
 - Cart mutations and a SERIALIZABLE multi-seller checkout; shop and wishlist
