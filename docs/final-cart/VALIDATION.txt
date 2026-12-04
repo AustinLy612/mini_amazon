@@ -1,0 +1,15 @@
+......................ssss./Users/shenziyigrace/Desktop/CS_316/mini_amazon/.venv-m3/lib/python3.12/site-packages/sqlalchemy/engine/default.py:1192: DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+  cursor.execute(statement, parameters)
+...................ssssssssss....
+----------------------------------------------------------------------
+Ran 60 tests in 4.865s
+
+OK (skipped=14)
+Demo ready. Development-only password: FinalDemo2026!
+Demo ready. Development-only password: FinalDemo2026!
+Demo ready. Development-only password: FinalDemo2026!
+Demo ready. Development-only password: FinalDemo2026!
+Demo ready. Development-only password: FinalDemo2026!
+Demo ready. Development-only password: FinalDemo2026!
+Demo ready. Development-only password: FinalDemo2026!
+Demo ready. Development-only password: FinalDemo2026!

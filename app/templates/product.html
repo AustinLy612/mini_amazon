@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% from 'carts/_add_to_cart.html' import add_to_cart with context %}
+{% block title %}{{ product.name }} · Mini Amazon{% endblock %}
+{% block content %}
+<a href="{{ url_for('index.index') }}">Back to shop</a>
+<h1>{{ product.name }}</h1>
+<p class="product-price">${{ '%.2f'|format(product.price) }}</p>
+<h2>Seller offers</h2>
+{% if not product.available %}
+  <p role="status">This product is currently unavailable.</p>
+{% elif offers %}
+  <div class="product-grid seller-offers">
+    {% for offer in offers %}
+    <article class="query-card">
+      <h3>{{ offer.seller_name }}</h3>
+      {% if offer.quantity <= 0 %}
+        <p class="text-muted">Out of stock</p>
+      {% else %}
+        <p>{{ offer.quantity }} in stock</p>
+        {% if current_user.is_authenticated %}
+          {% if offer.seller_id == current_user.id|int %}
+            <p class="text-muted">This is your listing.</p>
+          {% else %}
+            {{ add_to_cart(product.id, offer, form, show_quantity=true) }}
+          {% endif %}
+        {% else %}
+          <a class="btn btn-dark" href="{{ url_for('users.login', next=url_for('index.product_detail', product_id=product.id)) }}">Log in to add to cart</a>
+        {% endif %}
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <p role="status">No sellers currently offer this product.</p>
+{% endif %}
+{% endblock %}

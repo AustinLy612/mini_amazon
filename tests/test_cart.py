@@ -25,6 +25,8 @@ class CartTests(unittest.TestCase):
             "INSERT INTO Products VALUES (10,'Tea <special>',2.99,1),(11,'Coffee',0.1,1)",
             'INSERT INTO Inventory VALUES (3,10,5),(4,10,0),(3,11,2)',
             'INSERT INTO CartItems VALUES (1,3,10,2),(1,4,10,1),(2,3,11,3)',
+            'ALTER TABLE Users ADD COLUMN balance NUMERIC DEFAULT 0',
+            'ALTER TABLE Users ADD COLUMN address TEXT',
         ]
         with self.app.db.engine.begin() as conn:
             for statement in statements:

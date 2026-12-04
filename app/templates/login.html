@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 
 {% block content %}
+<div class="auth-panel">
 
-<h1>Login</h1>
+<h1>Log in</h1><p class="text-muted">Access your cart, purchases, and seller account.</p>
 
 <form action="" method="post" novalidate>
   {{ form.hidden_tag() }}
@@ -10,14 +11,14 @@
     {{ form.email.label }}<br/>
     {{ form.email(size=32) }}<br/>
     {% for error in form.email.errors %}
-    <span style="color: red;">[{{ error }}]</span>
+    <span class="field-error">{{ error }}</span>
     {% endfor %}
   </p>
   <p>
     {{ form.password.label }}<br/>
     {{ form.password(size=32) }}<br/>
     {% for error in form.password.errors %}
-    <span style="color: red;">[{{ error }}]</span>
+    <span class="field-error">{{ error }}</span>
     {% endfor %}
   </p>
   <p>
@@ -35,4 +36,5 @@
   <a class="btn btn-secondary" href="{{ url_for('users.register') }}" role="button">Register</a>
 </form>
 
+</div>
 {% endblock %}

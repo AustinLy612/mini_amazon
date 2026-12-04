@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 
 {% block content %}
+<div class="auth-panel">
 
-<h1>Register</h1>
+<h1>Create an account</h1><p class="text-muted">Save products and manage your purchases.</p>
 
 <form action="" method="post">
   {{ form.hidden_tag() }}
@@ -10,38 +11,39 @@
     {{ form.firstname.label }}<br/>
     {{ form.firstname(size=32) }}<br/>
     {% for error in form.firstname.errors %}
-    <span style="color: red;">[{{ error }}]</span>
+    <span class="field-error">{{ error }}</span>
     {% endfor %}
   </p>
   <p>
     {{ form.lastname.label }}<br/>
     {{ form.lastname(size=32) }}<br/>
     {% for error in form.lastname.errors %}
-    <span style="color: red;">[{{ error }}]</span>
+    <span class="field-error">{{ error }}</span>
     {% endfor %}
   </p>
   <p>
-    {{ form.email.label }} (Could be fake email address)<br/>
+    {{ form.email.label }}<br/>
     {{ form.email(size=64) }}<br/>
     {% for error in form.email.errors %}
-    <span style="color: red;">[{{ error }}]</span>
+    <span class="field-error">{{ error }}</span>
     {% endfor %}
   </p>
   <p>
     {{ form.password.label }}<br/>
     {{ form.password(size=32) }}<br/>
     {% for error in form.password.errors %}
-    <span style="color: red;">[{{ error }}]</span>
+    <span class="field-error">{{ error }}</span>
     {% endfor %}
   </p>
   <p>
     {{ form.password2.label }}<br/>
     {{ form.password2(size=32) }}<br/>
     {% for error in form.password2.errors %}
-    <span style="color: red;">[{{ error }}]</span>
+    <span class="field-error">{{ error }}</span>
     {% endfor %}
   </p>
-  <p>{{ form.submit() }}</p>
-</form>
+  <p>{{ form.submit(class_="btn btn-dark") }}</p>
+</form><p>Already registered? <a href="{{ url_for('users.login') }}">Log in</a></p>
 
+</div>
 {% endblock %}

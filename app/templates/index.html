@@ -1,59 +1,27 @@
 {% extends "base.html" %}
-
+{% from 'carts/_add_to_cart.html' import purchase_action with context %}
 {% block content %}
-
-<br><br>
-
-<h2>Products for sale:</h2>
-<table class='table table-hover table-bordered container'>
-  <thead class="thead-dark">
-    <tr>
-      <th scope="col">Product ID</th>
-      <th scope="col">Product Name</th>
-      <th scope="col">Price</th>
-      {% if current_user.is_authenticated %}<th scope="col">Wishlist</th>{% endif %}
-    </tr>
-  </thead>
-  <tbody>
-    {% for product in avail_products%}
-      <tr>
-        <th scope="row">{{product.id}}</th>
-        <td>{{product.name}}</td>
-        <td>{{product.price}}</td>
-        {% if current_user.is_authenticated %}
-        <td><form action="{{ url_for('wishlist.wishlist_add', product_id=product.id) }}" method="POST">
-          {{ wishlist_form.hidden_tag() }}
-          {{ wishlist_form.submit(class_='btn btn-light') }}
-        </form></td>
-        {% endif %}
-      </tr>
-    {% endfor %}
-  </tbody>
-</table>
-
-<br><br>
+<section class="shop-intro">
+  <div><p class="eyebrow">MINI AMAZON</p><h1>Your next everyday find.</h1><p>Browse products from our marketplace.</p><a class="btn btn-dark" href="#products">Browse products</a></div>
+  <div class="intro-art" aria-hidden="true">{% include 'carts/_product_icon.html' %}</div>
+</section>
+<section id="products">
+  <div class="section-heading"><h2>Products for sale</h2><span>{{ avail_products|length }} products</span></div>
+  <div class="product-grid">
+  {% for product in avail_products %}
+    <article class="product-card">
+      <div class="product-art" aria-hidden="true">{% include 'carts/_product_icon.html' %}</div>
+      <div class="product-info"><span class="text-muted">Product #{{ product.id }}</span><h3><a href="{{ url_for('index.product_detail', product_id=product.id) }}">{{ product.name }}</a></h3><p class="product-price">${{ '%.2f'|format(product.price) }}</p>
+      {{ purchase_action(product.id, offer_options.get(product.id), wishlist_form) }}
+      {% if current_user.is_authenticated %}
+      <form class="save-product" action="{{ url_for('wishlist.wishlist_add', product_id=product.id) }}" method="post">{{ wishlist_form.hidden_tag() }}<button class="btn btn-light" type="submit">Add to Wishlist</button></form>
+      {% else %}<a href="{{ url_for('users.login') }}">Log in to save</a>{% endif %}
+      </div>
+    </article>
+  {% else %}<p>No products are available right now.</p>{% endfor %}
+  </div>
+</section>
 {% if current_user.is_authenticated %}
-<h2>Your recent purchases:</h2>
-<table class='table table-hover table-bordered container'>
-  <thead class="thead-dark">
-    <tr>
-      <th scope="col">Purchase ID</th>
-      <th scope="col">Product Name</th>
-      <th scope="col">Price</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for purchase in purchase_history%}
-      <tr>
-        <th scope="row">{{purchase.id}}</th>
-        <td>{{purchase.pid}}</td>
-        <td>{{purchase.time_purchased}}</td>
-      </tr>
-    {% endfor %}
-  </tbody>
-</table>
-{% else %}
-<p><a href="{{ url_for('users.login') }}">Log in</a> to see your purchase history!</p>
+<section class="recent-purchases"><h2>Your orders</h2><p>View completed checkouts and fulfillment status in your purchase history.</p><a class="btn btn-light" href="{{ url_for('milestone3.purchases') }}">View purchase history</a></section>
 {% endif %}
-
 {% endblock %}

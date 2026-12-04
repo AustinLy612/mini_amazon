@@ -1,0 +1,25 @@
+{% macro add_to_cart(product_id, offer, form, show_quantity=false) -%}
+<form class="add-to-cart" method="post" action="{{ url_for('carts.change', product=product_id, seller=offer.seller_id) }}">
+  <input type="hidden" name="csrf_token" value="{{ form.csrf_token.current_token }}">
+  <input type="hidden" name="action" value="add">
+  {% if show_quantity %}
+  <label>Quantity <input name="quantity" type="number" min="1" max="{{ [offer.quantity, 999]|min }}" value="1" required></label>
+  {% else %}
+  <input type="hidden" name="quantity" value="1">
+  {% endif %}
+  <button class="btn btn-dark" type="submit">Add to cart</button>
+</form>
+{%- endmacro %}
+
+{% macro purchase_action(product_id, option, form) -%}
+{% if not option %}
+  <p class="text-muted offer-note">No available offers</p>
+{% elif option.seller_count == 1 and current_user.is_authenticated %}
+  <p class="text-muted offer-note">Sold by {{ option.seller_name }}</p>
+  {{ add_to_cart(product_id, option, form) }}
+{% elif option.seller_count == 1 %}
+  <a class="btn btn-dark" href="{{ url_for('index.product_detail', product_id=product_id) }}">View offer</a>
+{% else %}
+  <a class="btn btn-dark" href="{{ url_for('index.product_detail', product_id=product_id) }}">Choose seller</a>
+{% endif %}
+{%- endmacro %}

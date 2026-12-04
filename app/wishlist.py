@@ -6,6 +6,7 @@ from flask_wtf import FlaskForm
 from humanize import naturaltime
 from wtforms import SubmitField
 
+from .models.product import Product
 from .models.wishlist import WishlistItem
 
 bp = Blueprint('wishlist', __name__)
@@ -29,6 +30,8 @@ def humanize_time(value):
 def wishlist():
     return render_template('wishlist.html',
                            items=WishlistItem.get_all_by_uid(current_user.id),
+                           offer_options=Product.offer_options(current_user.id),
+                           cart_form=FlaskForm(),
                            humanize_time=humanize_time)
 
 
