@@ -83,3 +83,10 @@
 @media (max-width: 950px) { .seller-stats { grid-template-columns: repeat(2,minmax(0,1fr)); } .seller-order-card-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 700px) { .seller-workspace { padding-bottom: 24px; } .seller-header { padding: 22px; flex-direction: column; align-items: flex-start; } .seller-header h1 { font-size: 25px; } .seller-two-columns { grid-template-columns: 1fr; gap: 0; } .seller-panel { padding: 16px; } .seller-stat { padding: 16px; } .seller-stat > strong { font-size: 25px; } .seller-panel-heading { flex-wrap: wrap; } .seller-field { min-width: 0; width: 100%; } .seller-chart-row { grid-template-columns: 82px minmax(10px,1fr) 80px; gap: 7px; } }
 @media (max-width: 700px) { .seller-table-hint { display: block; } }
+
+.seller-heading-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.seller-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 22px; max-width: 760px; }
+.seller-form-grid .seller-wide { grid-column: 1 / -1; }
+.seller-form-grid label { display: block; font-size: 13px; font-weight: 650; margin-bottom: 6px; }
+.seller-form-grid input, .seller-form-grid select, .seller-form-grid textarea { width: 100%; }
+.seller-form-grid .field-error { margin-top: 6px; }

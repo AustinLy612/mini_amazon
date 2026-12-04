@@ -16,6 +16,7 @@ from werkzeug.security import generate_password_hash
 
 from app import create_app
 from app.models.seller import Seller, SellerError, _write
+from final_schema import add_product_columns
 
 
 class SellerTests(unittest.TestCase):
@@ -62,6 +63,7 @@ class SellerTests(unittest.TestCase):
         with self.app.db.engine.begin() as connection:
             for statement in statements:
                 connection.execute(text(statement))
+            add_product_columns(connection)  # final columns, as created by db/final_features.sql
             connection.execute(text('UPDATE Orders SET placed_at=:now WHERE id=101'), {'now': now})
             connection.execute(text('UPDATE Users SET password=:password WHERE id=3'),
                                {'password': generate_password_hash('seller-test-password')})
@@ -178,7 +180,7 @@ class SellerTests(unittest.TestCase):
         self.login()
         with self.app.db.engine.begin() as connection:
             for product_id in range(20, 45):
-                connection.execute(text('INSERT INTO Products VALUES(:id,:name,1,1)'),
+                connection.execute(text('INSERT INTO Products(id,name,price,available) VALUES(:id,:name,1,1)'),
                                    {'id': product_id, 'name': f'Extra {product_id}'})
                 connection.execute(text('INSERT INTO Inventory VALUES(3,:id,:quantity)'),
                                    {'id': product_id, 'quantity': product_id})

@@ -1,22 +1,36 @@
 {% extends 'base.html' %}
 {% from 'carts/_add_to_cart.html' import add_to_cart with context %}
+{% from '_stars.html' import stars %}
 {% block title %}{{ product.name }} · Mini Amazon{% endblock %}
 {% block content %}
-<a href="{{ url_for('index.index') }}">Back to shop</a>
-<h1>{{ product.name }}</h1>
-<p class="product-price">${{ '%.2f'|format(product.price) }}</p>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('index.index') }}">Shop</a> / <a href="{{ url_for('index.index', category=product.category) }}#products">{{ product.category }}</a> / <span>{{ product.name }}</span></nav>
+<section class="product-hero">
+  <div class="product-art product-photo"><img src="{{ product_image(product) }}" alt="{{ product.name }}"></div>
+  <div>
+    <p class="eyebrow">{{ product.category|upper }} · PRODUCT #{{ product.id }}</p>
+    <h1>{{ product.name }}</h1>
+    <p class="card-rating"><a href="#reviews">{{ stars(summary.average, summary.count) }}</a></p>
+    <p class="product-price">${{ '%.2f'|format(product.price) }}</p>
+    {% if product.description %}<p class="product-description">{{ product.description }}</p>{% endif %}
+    {% if product.creator %}<p class="text-muted product-creator">Listed in the catalog by <a href="{{ url_for('profiles.public_profile', user_id=product.creator_id) }}">{{ product.creator }}</a></p>{% endif %}
+    {% if current_user.is_authenticated and product.creator_id and product.creator_id == current_user.id|int %}
+    <p><a class="btn btn-light" href="{{ url_for('sellers.edit_product', product_id=product.id) }}">Edit product details</a></p>
+    {% endif %}
+  </div>
+</section>
 <h2>Seller offers</h2>
 {% if not product.available %}
-  <p role="status">This product is currently unavailable.</p>
+  <p class="form-alert" role="status">This product is currently unavailable.</p>
 {% elif offers %}
   <div class="product-grid seller-offers">
     {% for offer in offers %}
     <article class="query-card">
-      <h3>{{ offer.seller_name }}</h3>
+      <h3><a href="{{ url_for('profiles.public_profile', user_id=offer.seller_id) }}">{{ offer.seller_name }}</a></h3>
       {% if offer.quantity <= 0 %}
-        <p class="text-muted">Out of stock</p>
+        <p class="stock-line out">Out of stock</p>
+        <button class="btn btn-light" type="button" disabled>Currently unavailable</button>
       {% else %}
-        <p>{{ offer.quantity }} in stock</p>
+        <p class="stock-line">{{ offer.quantity }} in stock</p>
         {% if current_user.is_authenticated %}
           {% if offer.seller_id == current_user.id|int %}
             <p class="text-muted">This is your listing.</p>
@@ -33,4 +47,47 @@
 {% else %}
   <p role="status">No sellers currently offer this product.</p>
 {% endif %}
+
+<section id="reviews" class="reviews">
+  <h2>Customer reviews</h2>
+  <div class="reviews-layout">
+    <div class="review-summary">
+      <p class="review-average">{{ '%.1f'|format(summary.average) }}<span> / 5</span></p>
+      {{ stars(summary.average) }}
+      <p class="text-muted">{{ summary.count }} review{{ '' if summary.count == 1 else 's' }}</p>
+      {% for star, count, pct in summary.distribution %}
+      <div class="dist-row"><span>{{ star }}★</span><span class="bar"><span style="width: {{ pct }}%"></span></span><span>{{ count }}</span></div>
+      {% endfor %}
+    </div>
+    <div>
+      {% if current_user.is_authenticated %}
+      <form class="review-form" method="post" action="{{ url_for('reviews.save', product_id=product.id) }}">
+        {{ form.hidden_tag() }}
+        <h3>{{ 'Edit your review' if own_review else 'Write a review' }}</h3>
+        <fieldset class="star-input"><legend>Your rating</legend>
+          {% for r in range(1, 6) %}<label><input type="radio" name="rating" value="{{ r }}" {% if own_review and own_review.rating == r %}checked{% endif %}> {{ r }}★</label>{% endfor %}
+        </fieldset>
+        <label for="review-body">Your review</label>
+        <textarea id="review-body" name="body" rows="3" maxlength="1000" placeholder="What did you like or dislike?">{{ own_review.body if own_review else '' }}</textarea>
+        <div class="review-actions"><button class="btn btn-dark" type="submit">{{ 'Update review' if own_review else 'Post review' }}</button></div>
+      </form>
+      {% if own_review %}
+      <form class="review-delete" method="post" action="{{ url_for('reviews.delete', product_id=product.id) }}">{{ form.hidden_tag() }}<button class="btn btn-light" type="submit">Delete my review</button></form>
+      {% endif %}
+      {% else %}
+      <div class="review-form guest"><h3>Share your thoughts</h3><p class="text-muted">Only signed-in customers can write reviews.</p><a class="btn btn-dark" href="{{ url_for('users.login', next=url_for('index.product_detail', product_id=product.id) ~ '#reviews') }}">Log in to write a review</a></div>
+      {% endif %}
+      <ul class="review-list">
+        {% for review in reviews %}
+        <li class="review">
+          <div class="review-head">{{ stars(review.rating) }} <strong><a href="{{ url_for('profiles.public_profile', user_id=review.user_id) }}">{{ review.reviewer }}</a></strong>{% if review.verified %} <span class="badge">Verified purchase</span>{% endif %} <span class="text-muted">· {{ review.updated_at|short_date }}</span></div>
+          <p>{{ review.body }}</p>
+        </li>
+        {% else %}
+        <li class="text-muted">No reviews yet. Be the first to share your thoughts.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
 {% endblock %}

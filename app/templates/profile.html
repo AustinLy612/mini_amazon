@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% from '_stars.html' import stars %}
+{% block title %}{{ profile.firstname }} {{ profile.lastname }} · Mini Amazon{% endblock %}
+{% block content %}
+<section class="profile-head">
+  <div class="profile-avatar" aria-hidden="true">{{ profile.firstname[:1]|upper }}{{ profile.lastname[:1]|upper }}</div>
+  <div>
+    <p class="eyebrow">{{ 'SELLER' if profile.is_seller else 'MEMBER' }} · ACCOUNT #{{ profile.id }}</p>
+    <h1>{{ profile.firstname }} {{ profile.lastname }}</h1>
+    {% if current_user.is_authenticated and current_user.id|int == profile.id %}
+    <p class="text-muted">This is how other shoppers see you. <a href="{{ url_for('account.account') }}">Edit your account</a></p>
+    {% endif %}
+  </div>
+</section>
+
+<div class="profile-stats">
+  <div><strong>{{ profile.review_count }}</strong><span>product review{{ '' if profile.review_count == 1 else 's' }} written</span></div>
+  {% if seller %}
+  <div><strong>{{ seller.stats.active_listings }}</strong><span>products in stock</span></div>
+  <div><strong>{{ seller.stats.units_sold }}</strong><span>units sold in {{ seller.stats.orders }} order{{ '' if seller.stats.orders == 1 else 's' }}</span></div>
+  <div><strong>{% if seller.stats.total_lines %}{{ (100 * seller.stats.fulfilled_lines / seller.stats.total_lines)|round|int }}%{% else %}&ndash;{% endif %}</strong><span>order lines fulfilled</span></div>
+  <div><strong>{{ '%.1f'|format(seller.average) }}</strong><span>average from {{ seller.reviews|length }} customer review{{ '' if seller.reviews|length == 1 else 's' }}</span></div>
+  {% endif %}
+</div>
+
+{% if seller %}
+<section class="profile-contact" aria-labelledby="seller-contact">
+  <h2 id="seller-contact">Seller contact</h2>
+  <dl>
+    <dt>Email</dt><dd><a href="mailto:{{ profile.email }}">{{ profile.email }}</a></dd>
+    <dt>Address</dt><dd>{{ profile.address or 'Not provided' }}</dd>
+  </dl>
+</section>
+
+<section aria-labelledby="seller-listings">
+  <div class="section-heading"><h2 id="seller-listings">Products for sale</h2><span>{{ seller.listings|length }} in stock</span></div>
+  {% if seller.listings %}
+  <div class="product-grid">
+    {% for item in seller.listings %}
+    <article class="product-card">
+      <a class="product-art product-photo" href="{{ url_for('index.product_detail', product_id=item.id) }}" tabindex="-1" aria-hidden="true"><img src="{{ product_image(item) }}" alt="" loading="lazy"></a>
+      <div class="product-info">
+        <span class="text-muted">{{ item.category }} · #{{ item.id }}</span>
+        <h3><a href="{{ url_for('index.product_detail', product_id=item.id) }}">{{ item.name }}</a></h3>
+        <p class="product-price">${{ '%.2f'|format(item.price) }}</p>
+        <p class="stock-line">{{ item.quantity }} in stock from this seller</p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<p class="text-muted">This seller has no products in stock right now.</p>{% endif %}
+</section>
+
+<section class="reviews" aria-labelledby="seller-reviews">
+  <h2 id="seller-reviews">Reviews from this seller's customers</h2>
+  <p class="text-muted">Product reviews written by shoppers who bought that product from {{ profile.firstname }}. Newest first.</p>
+  <ul class="review-list">
+    {% for review in seller.reviews %}
+    <li class="review">
+      <div class="review-head">{{ stars(review.rating) }} <strong><a href="{{ url_for('profiles.public_profile', user_id=review.user_id) }}">{{ review.reviewer }}</a></strong> on <a href="{{ url_for('index.product_detail', product_id=review.product_id) }}">{{ review.product_name }}</a> <span class="text-muted">· {{ review.updated_at|short_date }}</span></div>
+      <p>{{ review.body }}</p>
+    </li>
+    {% else %}
+    <li class="text-muted">No customer reviews yet.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="reviews" aria-labelledby="written-reviews">
+  <h2 id="written-reviews">Reviews by {{ profile.firstname }}</h2>
+  <ul class="review-list">
+    {% for review in reviews %}
+    <li class="review">
+      <div class="review-head">{{ stars(review.rating) }} <a href="{{ url_for('index.product_detail', product_id=review.product_id) }}"><strong>{{ review.name }}</strong></a> <span class="text-muted">· {{ review.updated_at|short_date }}</span></div>
+      <p>{{ review.body }}</p>
+    </li>
+    {% else %}
+    <li class="text-muted">{{ profile.firstname }} has not written any reviews yet.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

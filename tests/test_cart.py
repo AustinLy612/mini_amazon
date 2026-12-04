@@ -8,6 +8,7 @@ for key, value in {'DB_PASSWORD': '', 'DB_USER': 'test', 'DB_HOST': 'localhost',
 from sqlalchemy import create_engine, text
 from app import create_app
 from app.models.cart import Cart
+from final_schema import add_final_schema
 
 
 class CartTests(unittest.TestCase):
@@ -31,6 +32,7 @@ class CartTests(unittest.TestCase):
         with self.app.db.engine.begin() as conn:
             for statement in statements:
                 conn.execute(text(statement))
+            add_final_schema(conn)
         self.client = self.app.test_client()
 
     def tearDown(self):
