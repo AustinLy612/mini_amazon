@@ -65,7 +65,7 @@ class Milestone3Tests(unittest.TestCase):
 
     def test_top_k_limits_ties_and_unavailable_products(self):
         with self.app.db.engine.begin() as c:
-            c.execute(text("INSERT INTO Products VALUES(13,'Same price',4.99,1)"))
+            c.execute(text("INSERT INTO Products(id,name,price,available) VALUES(13,'Same price',4.99,1)"))
         data = self.client.get('/api/products/top?k=2').get_json()
         self.assertEqual([p['id'] for p in data['products']], [12, 13])
         self.assertEqual(data['products'][0]['price'], '4.99')

@@ -113,10 +113,11 @@ VALUES (:email, :password, :first, :last, :address, :balance) RETURNING id
     products = {}
     for name, category, price, description, available, stock in PRODUCTS:
         products[name] = connection.execute(text('''
-INSERT INTO Products(name, price, available, category, description)
-VALUES (:name, :price, :available, :category, :description) RETURNING id
-'''), dict(name=name, price=price, available=available, category=category,
-           description=description)).scalar_one()
+INSERT INTO Products(name, price, available, category, description, creator_id)
+VALUES (:name, :price, :available, :category, :description, :creator) RETURNING id
+'''), dict(name=name, price=price, available=available, category=category, description=description,
+           # The first seller listed for a product created it and may edit its details.
+           creator=users[next(iter(stock))] if stock else users['morgan'])).scalar_one()
         for seller, quantity in stock.items():
             connection.execute(text('INSERT INTO Inventory(seller_id, product_id, quantity) VALUES (:s, :p, :q)'),
                                dict(s=users[seller], p=products[name], q=quantity))

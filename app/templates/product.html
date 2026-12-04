@@ -5,13 +5,17 @@
 {% block content %}
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('index.index') }}">Shop</a> / <a href="{{ url_for('index.index', category=product.category) }}#products">{{ product.category }}</a> / <span>{{ product.name }}</span></nav>
 <section class="product-hero">
-  <div class="product-art art-{{ product.id % 4 }}" aria-hidden="true">{% include 'carts/_product_icon.html' %}</div>
+  <div class="product-art product-photo"><img src="{{ product_image(product) }}" alt="{{ product.name }}"></div>
   <div>
     <p class="eyebrow">{{ product.category|upper }} · PRODUCT #{{ product.id }}</p>
     <h1>{{ product.name }}</h1>
     <p class="card-rating"><a href="#reviews">{{ stars(summary.average, summary.count) }}</a></p>
     <p class="product-price">${{ '%.2f'|format(product.price) }}</p>
     {% if product.description %}<p class="product-description">{{ product.description }}</p>{% endif %}
+    {% if product.creator %}<p class="text-muted product-creator">Listed in the catalog by <a href="{{ url_for('profiles.public_profile', user_id=product.creator_id) }}">{{ product.creator }}</a></p>{% endif %}
+    {% if current_user.is_authenticated and product.creator_id and product.creator_id == current_user.id|int %}
+    <p><a class="btn btn-light" href="{{ url_for('sellers.edit_product', product_id=product.id) }}">Edit product details</a></p>
+    {% endif %}
   </div>
 </section>
 <h2>Seller offers</h2>
@@ -21,7 +25,7 @@
   <div class="product-grid seller-offers">
     {% for offer in offers %}
     <article class="query-card">
-      <h3>{{ offer.seller_name }}</h3>
+      <h3><a href="{{ url_for('profiles.public_profile', user_id=offer.seller_id) }}">{{ offer.seller_name }}</a></h3>
       {% if offer.quantity <= 0 %}
         <p class="stock-line out">Out of stock</p>
         <button class="btn btn-light" type="button" disabled>Currently unavailable</button>
@@ -76,7 +80,7 @@
       <ul class="review-list">
         {% for review in reviews %}
         <li class="review">
-          <div class="review-head">{{ stars(review.rating) }} <strong>{{ review.reviewer }}</strong>{% if review.verified %} <span class="badge">Verified purchase</span>{% endif %} <span class="text-muted">· {{ review.updated_at|short_date }}</span></div>
+          <div class="review-head">{{ stars(review.rating) }} <strong><a href="{{ url_for('profiles.public_profile', user_id=review.user_id) }}">{{ review.reviewer }}</a></strong>{% if review.verified %} <span class="badge">Verified purchase</span>{% endif %} <span class="text-muted">· {{ review.updated_at|short_date }}</span></div>
           <p>{{ review.body }}</p>
         </li>
         {% else %}

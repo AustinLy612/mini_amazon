@@ -1,10 +1,16 @@
--- Final-stage additive features: product categories/descriptions and product reviews.
+-- Final-stage additive features: product categories, descriptions, images, creators and reviews.
 -- Safe to re-run: every statement is IF NOT EXISTS; no existing rows are rewritten
 -- beyond the column defaults PostgreSQL applies to existing products.
 BEGIN;
 ALTER TABLE Products ADD COLUMN IF NOT EXISTS category VARCHAR(64) NOT NULL DEFAULT 'General';
 ALTER TABLE Products ADD COLUMN IF NOT EXISTS description TEXT NOT NULL DEFAULT '';
+-- Optional seller-supplied image URL; when NULL the site shows the category illustration.
+ALTER TABLE Products ADD COLUMN IF NOT EXISTS image_url VARCHAR(500)
+    CHECK (image_url IS NULL OR image_url ~ '^(https?://|/static/)');
+-- The user who created the product; only that user may edit its catalog information.
+ALTER TABLE Products ADD COLUMN IF NOT EXISTS creator_id INT REFERENCES Users(id);
 CREATE INDEX IF NOT EXISTS products_category_price_idx ON Products(category, price);
+CREATE INDEX IF NOT EXISTS products_creator_idx ON Products(creator_id);
 
 -- One review per (user, product); a user edits or deletes their own review.
 CREATE TABLE IF NOT EXISTS ProductReviews (

@@ -8,9 +8,24 @@ from sqlalchemy import text
 sqlite3.register_adapter(Decimal, str)
 
 
+PRODUCT_COLUMNS = [
+    ('category', "TEXT NOT NULL DEFAULT 'General'"),
+    ('description', "TEXT NOT NULL DEFAULT ''"),
+    ('image_url', 'TEXT'),
+    ('creator_id', 'INTEGER'),
+]
+
+
+def add_product_columns(connection):
+    """Add the final Products columns that are missing (idempotent, like ADD COLUMN IF NOT EXISTS)."""
+    present = {row[1] for row in connection.execute(text('PRAGMA table_info(Products)'))}
+    for name, definition in PRODUCT_COLUMNS:
+        if name not in present:
+            connection.execute(text(f'ALTER TABLE Products ADD COLUMN {name} {definition}'))
+
+
 def add_final_schema(connection):
-    connection.execute(text("ALTER TABLE Products ADD COLUMN category TEXT NOT NULL DEFAULT 'General'"))
-    connection.execute(text("ALTER TABLE Products ADD COLUMN description TEXT NOT NULL DEFAULT ''"))
+    add_product_columns(connection)
     connection.execute(text('''CREATE TABLE ProductReviews (
         id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, product_id INTEGER NOT NULL,
         rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5), body TEXT NOT NULL,

@@ -5,7 +5,7 @@
 {% macro field_row(field, wide=false) -%}
 <div class="{{ 'wide' if wide else '' }}">{{ field.label }}{{ field(**kwargs) }}{% for error in field.errors %}<span class="field-error" role="alert">{{ error }}</span>{% endfor %}</div>
 {%- endmacro %}
-<div class="page-title"><p class="eyebrow">YOUR ACCOUNT · MEMBER #{{ profile.id }}</p><h1>Hello, {{ profile.firstname }}</h1><p class="text-muted">Manage your profile, password and balance.</p></div>
+<div class="page-title"><p class="eyebrow">YOUR ACCOUNT · MEMBER #{{ profile.id }}</p><h1>Hello, {{ profile.firstname }}</h1><p class="text-muted">Manage your profile, password and balance. <a href="{{ url_for('profiles.public_profile', user_id=profile.id) }}">View your public profile</a></p></div>
 <div class="account-grid">
   <section class="account-card">
     <h2>Profile details</h2>

@@ -15,7 +15,7 @@
   <p class="seller-table-hint">Swipe sideways to change quantities or remove a listing.</p>
   <div class="seller-table-wrap" tabindex="0" role="region" aria-label="Inventory listings"><table class="seller-table"><thead><tr><th>Product</th><th>Unit price</th><th>Status</th><th>Available quantity</th><th><span class="seller-sr-only">Remove listing</span></th></tr></thead><tbody>
   {% for item in data['items'] %}
-    <tr><td><strong>{{ item.name }}</strong><small>Product #{{ item.product_id }}</small></td><td>${{ '%.2f'|format(item.price) }}</td><td><span class="seller-badge {{ 'seller-badge-pending' if item.quantity == 0 else 'seller-badge-fulfilled' }}">{{ 'Out of stock' if item.quantity == 0 else 'In stock' }}</span></td>
+    <tr><td><strong>{{ item.name }}</strong><small>Product #{{ item.product_id }}{% if item.product_id in created_ids %} &middot; <a href="{{ url_for('sellers.edit_product', product_id=item.product_id) }}">Edit details</a>{% endif %}</small></td><td>${{ '%.2f'|format(item.price) }}</td><td><span class="seller-badge {{ 'seller-badge-pending' if item.quantity == 0 else 'seller-badge-fulfilled' }}">{{ 'Out of stock' if item.quantity == 0 else 'In stock' }}</span></td>
       <td><form class="seller-inline-form" method="POST" action="{{ url_for('sellers.update_listing', product_id=item.product_id) }}">
         {{ quantity_form.csrf_token(id='stock-token-' ~ item.product_id) }}{{ quantity_form.expected_quantity(value=item.quantity, id='previous-' ~ item.product_id) }}
         <label class="seller-sr-only" for="quantity-{{ item.product_id }}">Quantity for {{ item.name }}</label>

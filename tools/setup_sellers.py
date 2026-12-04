@@ -155,6 +155,7 @@ def main():
             load_small_fixtures(connection)
             execute_sql(connection, ROOT / 'db' / 'carts_schema.sql')
             execute_sql(connection, ROOT / 'db' / 'sellers_schema.sql')
+            execute_sql(connection, ROOT / 'db' / 'final_features.sql')
             if args.demo:
                 seed_demo(connection)
     except Exception:

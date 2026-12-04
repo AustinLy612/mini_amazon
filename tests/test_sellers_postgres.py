@@ -54,7 +54,7 @@ class SellerPostgresTests(unittest.TestCase):
         with self.app.db.engine.begin() as connection:
             if connection.execute(text('SELECT current_database()')).scalar_one() != self.database:
                 raise RuntimeError('Database guard failed.')
-            connection.exec_driver_sql('''TRUNCATE OrderItems, CartItems, Inventory, Orders,
+            connection.exec_driver_sql('''TRUNCATE ProductReviews, OrderItems, CartItems, Inventory, Orders,
                                            Wishes, Purchases, Products, Users RESTART IDENTITY''')
             load_small_fixtures(connection)
             self.fixture = seed_demo(connection)

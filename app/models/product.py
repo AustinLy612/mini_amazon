@@ -21,7 +21,7 @@ SORTS = {
 PER_PAGE = 9
 
 _CATALOG = '''
-SELECT p.id, p.name, p.price, p.category, p.description,
+SELECT p.id, p.name, p.price, p.category, p.description, p.image_url,
        COALESCE(r.avg_rating, 0) AS avg_rating,
        COALESCE(r.review_count, 0) AS review_count,
        COALESCE(s.stock, 0) AS stock,
@@ -46,6 +46,12 @@ def like_pattern(term):
     return '%' + escaped + '%'
 
 
+def category_slug(category):
+    """'Home & Kitchen' -> 'home-kitchen'; names the static category illustration."""
+    slug = ''.join(ch if ch.isalnum() else '-' for ch in (category or 'General').lower())
+    return '-'.join(part for part in slug.split('-') if part) or 'general'
+
+
 def _rating(value):
     return Decimal(str(value or 0)).quantize(Decimal('0.1'))
 
@@ -60,20 +66,25 @@ ORDER BY price DESC, id ASC LIMIT :k
         return [dict(id=r[0], name=r[1], price=Decimal(str(r[2])).quantize(Decimal('0.01')))
                 for r in rows]
 
-    def __init__(self, id, name, price, available, category='General', description=''):
+    def __init__(self, id, name, price, available, category='General', description='',
+                 image_url=None, creator_id=None, creator=None):
         self.id = id
         self.name = name
         self.price = price
         self.available = available
         self.category = category
         self.description = description
+        self.image_url = image_url
+        self.creator_id = creator_id
+        self.creator = creator
 
     @staticmethod
     def get(id):
         rows = app.db.execute('''
-SELECT id, name, price, available, category, description
-FROM Products
-WHERE id = :id
+SELECT p.id, p.name, p.price, p.available, p.category, p.description, p.image_url, p.creator_id,
+       u.firstname || ' ' || u.lastname AS creator
+FROM Products p LEFT JOIN Users u ON u.id = p.creator_id
+WHERE p.id = :id
 ''',
                               id=id)
         return Product(*(rows[0])) if rows else None
@@ -81,7 +92,7 @@ WHERE id = :id
     @staticmethod
     def get_all(available=True):
         rows = app.db.execute('''
-SELECT id, name, price, available, category, description
+SELECT id, name, price, available, category, description, image_url, creator_id
 FROM Products
 WHERE available = :available
 ''',
@@ -134,20 +145,26 @@ WHERE available = :available
                     last=(page - 1) * per_page + len(items))
 
     @staticmethod
-    def create(seller_id, name, category, description, price, quantity):
+    def _name_taken(connection, name, exclude_id=None):
+        return connection.execute(text('''
+SELECT id FROM Products WHERE LOWER(name) = LOWER(:name) AND id IS DISTINCT FROM CAST(:exclude AS INTEGER)
+'''), dict(name=name, exclude=exclude_id)).first()
+
+    @staticmethod
+    def create(seller_id, name, category, description, price, quantity, image_url=None):
         """A seller creates a catalog product and its first listing atomically."""
         name = ' '.join(name.split())
         try:
             with app.db.engine.begin() as connection:
-                existing = connection.execute(text(
-                    'SELECT id FROM Products WHERE LOWER(name) = LOWER(:name)'), dict(name=name)).first()
+                existing = Product._name_taken(connection, name)
                 if existing:
                     raise ProductError(f'A product named "{name}" already exists (Product #{existing[0]}). '
                                        'Add a listing for it from the catalog instead.')
                 product_id = connection.execute(text('''
-INSERT INTO Products(name, price, available, category, description)
-VALUES (:name, :price, TRUE, :category, :description) RETURNING id
-'''), dict(name=name, price=price, category=category, description=description)).scalar_one()
+INSERT INTO Products(name, price, available, category, description, image_url, creator_id)
+VALUES (:name, :price, TRUE, :category, :description, :image_url, :seller_id) RETURNING id
+'''), dict(name=name, price=price, category=category, description=description,
+           image_url=image_url or None, seller_id=seller_id)).scalar_one()
                 connection.execute(text('''
 INSERT INTO Inventory(seller_id, product_id, quantity) VALUES (:seller_id, :product_id, :quantity)
 '''), dict(seller_id=seller_id, product_id=product_id, quantity=quantity))
@@ -155,6 +172,31 @@ INSERT INTO Inventory(seller_id, product_id, quantity) VALUES (:seller_id, :prod
         except IntegrityError as error:
             raise ProductError(f'A product named "{name}" already exists. '
                                'Add a listing for it from the catalog instead.') from error
+
+    @staticmethod
+    def update(product_id, editor_id, name, category, description, price, image_url=None):
+        """Only the product's creator may edit its catalog information."""
+        name = ' '.join(name.split())
+        try:
+            with app.db.engine.begin() as connection:
+                existing = Product._name_taken(connection, name, exclude_id=product_id)
+                if existing:
+                    raise ProductError(f'Another product is already named "{name}" (Product #{existing[0]}).')
+                updated = connection.execute(text('''
+UPDATE Products
+SET name = :name, category = :category, description = :description, price = :price, image_url = :image_url
+WHERE id = :product_id AND creator_id = :editor_id
+'''), dict(name=name, category=category, description=description, price=price,
+           image_url=image_url or None, product_id=product_id, editor_id=editor_id)).rowcount
+                if not updated:
+                    raise ProductError('Only the seller who created this product can edit it.')
+        except IntegrityError as error:
+            raise ProductError(f'Another product is already named "{name}".') from error
+
+    @staticmethod
+    def created_by(user_id):
+        rows = app.db.execute('SELECT id FROM Products WHERE creator_id = :user_id', user_id=user_id)
+        return {row[0] for row in rows}
 
     @staticmethod
     def offers(product_id):

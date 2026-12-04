@@ -76,7 +76,7 @@ class FinalFeatureTests(unittest.TestCase):
     def test_pagination(self):
         with self.app.db.engine.begin() as c:
             for i in range(30, 45):
-                c.execute(text("INSERT INTO Products VALUES (:i, :n, 1.00, 1, 'General', '')"),
+                c.execute(text("INSERT INTO Products(id,name,price,available,category,description) VALUES (:i, :n, 1.00, 1, 'General', '')"),
                           {'i': i, 'n': f'Bulk item {i}'})
         first, second = self.ids(sort='newest'), self.ids(sort='newest', page='2')
         self.assertEqual(len(first), 9)
@@ -221,6 +221,72 @@ class FinalFeatureTests(unittest.TestCase):
             self.assertLessEqual(depth, 1, 'nested <form> elements are dropped by browsers')
         self.assertIn('action="/cart/items/21/4"', html)  # single-seller card adds directly
         self.assertIn('Add to Wishlist', html)
+
+    # Product images and creator-only editing ------------------------------------------
+    def test_every_product_has_an_image(self):
+        with self.app.db.engine.begin() as c:
+            c.execute(text("UPDATE Products SET image_url='https://img.example.com/lamp.jpg' WHERE id=21"))
+        html = self.client.get('/').data.decode()
+        self.assertIn('src="https://img.example.com/lamp.jpg"', html)
+        self.assertIn('src="/static/img/categories/office.svg"', html)  # category fallback
+        self.assertIn('src="/static/img/categories/office.svg" alt="Oak Desk Organizer"',
+                      self.client.get('/products/20').data.decode())
+        self.assertEqual(self.client.get('/static/img/categories/home-kitchen.svg').status_code, 200)
+
+    def test_creator_edits_product_and_others_cannot(self):
+        self.login(4)
+        token = self.token('/seller/products/new')
+        form = {'csrf_token': token, 'name': 'Walnut Tray', 'category': 'Home & Kitchen',
+                'description': 'Small tray', 'price': '30.00', 'quantity': '3',
+                'image_url': 'https://img.example.com/tray.jpg'}
+        self.assertEqual(self.client.post('/seller/products/new', data=form).status_code, 303)
+        pid = self.scalar("SELECT id FROM Products WHERE name='Walnut Tray'")
+        self.assertEqual(self.scalar('SELECT creator_id FROM Products WHERE id=:p', {'p': pid}), 4)
+        self.assertIn(b'Edit product details', self.client.get(f'/products/{pid}').data)
+        self.assertIn(f'/seller/products/{pid}/edit'.encode(), self.client.get('/seller/inventory').data)
+
+        path = f'/seller/products/{pid}/edit'
+        edit = {'csrf_token': self.token(path), 'name': 'Walnut Serving Tray', 'category': 'Home & Kitchen',
+                'description': 'Hand-oiled walnut', 'price': '34.50', 'image_url': ''}
+        self.assertEqual(self.client.post(path, data=edit).status_code, 303)
+        row = self.app.db.execute('SELECT name, price, description, image_url FROM Products WHERE id=:p', p=pid)[0]
+        self.assertEqual((row[0], str(row[1]), row[2], row[3]),
+                         ('Walnut Serving Tray', '34.5', 'Hand-oiled walnut', None))
+        # Name clash with another product, unsafe image URL, and bad price are rejected.
+        self.assertEqual(self.client.post(path, data=dict(edit, name='oak desk organizer')).status_code, 409)
+        bad = self.client.post(path, data=dict(edit, image_url='javascript:alert(1)'))
+        self.assertEqual(bad.status_code, 422)
+        self.assertIn(b'starting with http', bad.data)
+        self.assertEqual(self.client.post(path, data=dict(edit, price='-1')).status_code, 422)
+        self.assertEqual(self.scalar('SELECT name FROM Products WHERE id=:p', {'p': pid}), 'Walnut Serving Tray')
+
+        self.login(3)  # another seller
+        self.assertEqual(self.client.get(path).status_code, 403)
+        self.assertNotIn(b'Edit product details', self.client.get(f'/products/{pid}').data)
+        self.assertEqual(self.client.get('/seller/products/20/edit').status_code, 403)  # no creator recorded
+        self.assertEqual(self.client.get('/seller/products/999/edit').status_code, 404)
+        self.client.get('/logout')
+        self.assertEqual(self.client.get(path).status_code, 302)  # guests go to login
+
+    # Public user view -------------------------------------------------------------
+    def test_public_profile_for_seller_and_buyer(self):
+        with self.app.db.engine.begin() as c:
+            c.execute(text("INSERT INTO ProductReviews(user_id,product_id,rating,body) VALUES (1,10,4,'Tasty tea')"))
+        seller = self.client.get('/users/3').data.decode()  # guests may view
+        self.assertIn('Seller One', seller)
+        self.assertIn('ACCOUNT #3', seller)
+        self.assertIn('seller@example.com', seller)
+        self.assertIn('Seller address', seller)
+        self.assertIn('Oak Desk Organizer', seller)         # in-stock listing
+        self.assertNotIn('Trail Water Bottle', seller)      # zero stock is hidden
+        self.assertIn('Tasty tea', seller)                  # buyer 1 bought product 10 from seller 3
+        buyer = self.client.get('/users/1').data.decode()
+        self.assertIn('Buyer One', buyer)
+        self.assertNotIn('buyer@example.com', buyer)        # non-sellers keep email/address private
+        self.assertNotIn('New address', buyer)
+        self.assertIn('Bright and warm', buyer)             # reviews written by this user
+        self.assertEqual(self.client.get('/users/999').status_code, 404)
+        self.assertIn(b'/users/3', self.client.get('/products/20').data)  # offers link to the seller
 
 
 if __name__ == '__main__':

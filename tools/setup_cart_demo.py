@@ -11,7 +11,7 @@ def seed(engine):
     with engine.begin() as c:
         if c.execute(text("SELECT to_regclass(current_schema() || '.users')")).scalar():
             raise RuntimeError('Database is not empty. No changes made.')
-        for name in ('create.sql','carts_schema.sql','sellers_schema.sql'):
+        for name in ('create.sql','carts_schema.sql','sellers_schema.sql','final_features.sql'):
             execute_sql(c,ROOT/'db'/name)
         for uid,email,first,last,balance in [(1,'buyer.demo@example.com','Grace','Shen',500),(2,'seller.one@example.com','Morgan','Market',0),(3,'seller.two@example.com','Taylor','Goods',0),(4,'low.balance@example.com','Alex','Buyer',1)]:
             c.execute(text('''INSERT INTO Users(id,email,password,firstname,lastname,address,balance) VALUES(:id,:email,:password,:first,:last,'316 Campus Drive, Durham, NC 27708',:balance)'''),dict(id=uid,email=email,password=generate_password_hash('FinalDemo2026!'),first=first,last=last,balance=balance))
