@@ -1,89 +1,83 @@
-Mini-Amazon — Milestone 3
-Standard project option
+Mini-Amazon - Final Submission
+CompSci 316, Fall 2026 | Standard project option | Four-person team
 Repository: https://github.com/AustinLy612/mini_amazon
-Integrated branch: milestone3
+Integrated branch: main (CODE.zip is an archive of main)
 
-TEAM AND WORK SINCE MILESTONE 2
-Leyang Han — Users Guru: SQL-backed buyer purchase history using the shared
-Orders/OrderItems structure, final totals, item counts, fulfillment states,
-and buyer-only order details.
-Tiancheng Yu — Products Guru: parameterized top-k most expensive products
-query, validated k input, deterministic price ordering, and results page.
-Ziyi Shen — Carts Guru: persistent cart query and frontend, integrated from
-the existing Carts branch; explicit user-ID query with ownership checks.
-Zhiyuan Qi — Sellers Guru: inventory query and frontend, integrated from
-the existing Sellers branch; explicit seller-ID query with ownership checks.
+COMPLETE DEMO VIDEO
+https://drive.google.com/file/d/1nQYcLCjvm0rL4EpYiJrFWabRAlgPvJxG/view?usp=sharing
+Duration: approximately 11 minutes 26 seconds, with six chapters: guest browsing,
+register/login/profile, authenticated buyer, authenticated seller, extras, wrap-up.
 
-REQUIRED IMPLEMENTATIONS
-Users: app/models/order.py — Order.for_buyer and Order.detail (SQL).
-  Routes: app/milestone3.py — purchases and order_detail.
-  HTML: /account/purchases; /orders/<order_id>.
-  JSON: /api/users/<uid>/purchases; /api/users/<uid>/orders/<order_id>.
-  Templates: app/templates/milestone3/purchases.html and order.html.
-Products: app/models/product.py — Product.top_k (SQL).
-  Route: app/milestone3.py — top_products.
-  HTML: /products/top?k=3; JSON: /api/products/top?k=3.
-  Template: app/templates/milestone3/products.html.
-Carts: app/models/cart.py — Cart.get_items (SQL).
-  Routes: app/carts.py and app/milestone3.py — cart_by_user.
-  HTML: /cart; JSON: /api/users/<uid>/cart (also /api/cart).
-  Template: app/templates/cart.html.
-Sellers: app/models/seller.py — Seller.inventory (SQL).
-  Routes: app/sellers.py and app/milestone3.py — inventory_by_seller.
-  HTML: /seller/inventory; JSON: /api/sellers/<uid>/inventory?page=1.
-  Template: app/templates/sellers/inventory.html.
+TEAM MEMBERS, ROLES, AND CONTRIBUTIONS
+Leyang Han - Users Guru: registration/login/logout, SQL-backed purchase history
+and buyer order details, the account page (profile update with case-insensitive
+unique email, password change, balance deposit/withdraw) and the public user page.
+Final integration: storefront search/filter/sort, product reviews, product
+categories, descriptions and images, seller product creation and editing.
+Tiancheng Yu - Products Guru: product-query design and the top-k most expensive
+products query with input validation, price ordering, and results display.
+Ziyi Shen - Carts Guru: persistent cart and wishlist, seller-specific cart
+mutations, shipping-address input, atomic multi-seller checkout, stock/balance
+validation, immutable order snapshots, and cart/checkout integration tests.
+Zhiyuan Qi - Sellers Guru: inventory management, seller-specific order history,
+per-item fulfillment, seller dashboard, shared-schema integration and testing.
+REPORT.pdf lists every final feature with its status.
 
-START AND DEMONSTRATE
-Use Python 3.11 or 3.12 and PostgreSQL.
-1. Create/activate a virtual environment and run pip install -r requirements.txt,
-   or use the repository's poetry install workflow.
-2. Set DB_HOST, DB_PORT, DB_USER and DB_PASSWORD for your development PostgreSQL.
-3. Run python tools/setup_sellers.py --database mini_amazon_m3_demo --demo.
-   This creates a NEW database only and refuses to overwrite an existing one.
-   It loads the skeleton, Carts/Sellers shared schema and synthetic demo data,
-   and creates .flaskenv only when none exists. If .flaskenv already exists,
-   preserve it and explicitly select DB_NAME=mini_amazon_m3_demo to run the demo.
-4. Apply the optional read-query indexes using:
-   psql -h <host> -p <port> -U <user> -d mini_amazon_m3_demo -v ON_ERROR_STOP=1
-     -f db/milestone3_indexes.sql
-   (The command above is one command, shown on two lines for readability.)
-5. Run python -m flask --app amazon run --host 127.0.0.1 --port 8080.
-6. Open http://127.0.0.1:8080/milestone3.
+PROGRESS SINCE MILESTONE 3
+- Cart mutations and a SERIALIZABLE multi-seller checkout; shop and wishlist
+  actions connected to product-specific seller selection; unified layout.
+- Storefront keyword search (name/description/category), category, price-range,
+  rating and in-stock filters, six sort orders and pagination.
+- Product categories, descriptions and images; product reviews (one per user,
+  edit/delete, verified-purchase badge, rating summary).
+- Account page: profile, password and balance; public user pages.
+- Sellers create new catalog products; a product's creator can edit it.
 
-Synthetic demo accounts (not real people or production credentials):
-  buyer.demo@example.com — purchase history and saved cart.
-  seller.one@example.com — four listings, including zero stock.
-  seller.two@example.com — a second seller for isolation and different results.
-  All three use SellerDemo2026! in the isolated demo database only.
-Account IDs are displayed in the Explore page after login; a fresh demo DB
-assigns seller IDs 1 and 2 and buyer ID 3. Private ID endpoints require that
-the supplied ID matches the authenticated account; other IDs return 403.
+IMPLEMENTATION LOCATIONS
+Users: app/users.py (register/login/logout); app/account.py and
+  app/templates/account.html (profile, password, balance); app/profiles.py and
+  app/templates/profile.html (public user page); app/models/user.py;
+  app/milestone3.py, app/models/order.py, app/templates/milestone3/ (purchases).
+Products: app/index.py and app/models/product.py (search, filters, sorting,
+  pagination, product page, create/edit); app/templates/index.html, product.html;
+  app/static/img/categories/ (category images).
+Reviews: app/reviews.py; app/models/review.py; app/templates/_stars.html.
+Carts: app/carts.py; app/models/cart.py; app/templates/cart.html;
+  app/templates/carts/; app/wishlist.py; app/models/wishlist.py.
+Sellers: app/sellers.py; app/models/seller.py; app/templates/sellers/.
+Schema: db/create.sql, carts_schema.sql, sellers_schema.sql,
+  wishlist_schema.sql, final_features.sql, milestone3_indexes.sql.
+More detail: docs/final/README.md.
 
-VIDEO
-Milestone3_Final_179s.mp4 accompanies the submission files.
-Duration: 2 minutes 59 seconds, with narration by the four module members.
-Order: Products, Users, Carts, Sellers.
-Video link: https://drive.google.com/file/d/1qvJginDU6sKi5lARdyFLJvPmYLZmfzf3/view?usp=sharing
+RUN THE FINAL VERSION
+Use Python 3.11 or 3.12 and PostgreSQL. Unzip CODE.zip and enter mini_amazon.
+Create a virtual environment: python -m venv .venv
+Activate it (Windows): .venv\Scripts\Activate.ps1
+Activate it (macOS/Linux): source .venv/bin/activate
+Install dependencies: python -m pip install -r requirements.txt
+Set DB_HOST, DB_PORT, DB_USER, DB_PASSWORD and SECRET_KEY.
+Create and seed a NEW database (the tool refuses an existing one):
+  python tools/setup_final_demo.py --database mini_amazon_final_demo
+Set DB_NAME=mini_amazon_final_demo, then run:
+  python -m flask --app amazon run --host 127.0.0.1 --port 8080
+Open: http://127.0.0.1:8080/
+(Or run python tools/run_final_demo.py, which serves it on port 5080.)
+The setup tool applies every schema file, including db/final_features.sql.
+The old skeleton-only db/setup.sh is not the final setup path.
+
+Synthetic demonstration accounts (local demo only):
+  buyer.demo@example.com: buyer, initial balance $500
+  seller.one@example.com and seller.two@example.com: demo sellers
+  sam.reviewer@example.com, priya.reviewer@example.com,
+  chris.reviewer@example.com: reviewers with past orders
+  Password for these accounts: FinalDemo2026!
+The seed has 29 products in 8 categories, 8 orders and 20 reviews.
+Newly registered accounts start with $0; use Account > Add funds to top up.
 
 VERIFICATION
-See docs/milestone3/VALIDATION.md for executed checks and reproduction commands.
-Install pytest in the active environment to run python -m pytest -q.
-
-SCOPE AND SCHEMA COMPATIBILITY
-This submission implements the four required M3 read queries and frontend
-interactions, with buyer order details as an improvement over the skeleton.
-The shared Orders, OrderItems, CartItems and Inventory contracts match the
-M2 query design. The working database retains the skeleton's Users.password
-(already a hash), legacy Purchases and Products.available for compatibility
-with existing tutorial/seller code. New history reads Orders/OrderItems;
-inventory/cart availability comes from Inventory, not Products.available.
-Categories, product creator/profile editing, final password_hash renaming,
-checkout, inventory version tokens and checkout keys remain final-stage work.
-Synthetic demo orders are preloaded fixtures, not evidence of implemented checkout.
-The four-person team has no fifth Social M3 endpoint requirement.
-
-PACKAGING
-Run python tools/package_milestone3.py to produce
-submission/milestone3/CODE.zip and submission/milestone3/README.txt.
-The package excludes virtual environments, credentials, database files,
-downloaded runtimes, Git metadata, caches, historical design drafts and outputs.
+python -m pytest -q runs 56 tests on SQLite (23 PostgreSQL tests skip).
+With the opt-in PostgreSQL suites enabled (CART_TEST_URL, SELLERS_POSTGRES_TEST
+and SELLERS_TEST_DB, M3_POSTGRES_TEST and M3_TEST_DB), all 79 tests pass on
+PostgreSQL 16.15 with no skips.
+No virtual environments, local credentials, database storage, or video binary
+are included in CODE.zip. The video is accessed through the link above.
